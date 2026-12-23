@@ -1,0 +1,8 @@
+node_modules
+/dist
+/.idea
+*.iml
+/coverage/
+package-lock.json/dist-app
+/android
+/ios
