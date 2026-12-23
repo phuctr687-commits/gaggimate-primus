@@ -1,4 +1,7 @@
 #include "ShotHistoryPlugin.h"
+#ifdef PRIMUS_BOARD
+#include <display/core/PrimusBoardHooks.h>
+#endif
 
 #include <LittleFS.h>
 #include <SD_MMC.h>
@@ -137,6 +140,43 @@ void ShotHistoryPlugin::record() {
             if (!fs->exists("/h")) {
                 fs->mkdir("/h");
             }
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+            if (!psramIoBuffer) {
+                psramIoBuffer = static_cast<uint8_t *>(heap_caps_malloc(PRIMUS_SHOT_BUF_SIZE, MALLOC_CAP_SPIRAM));
+            }
+            if (psramIoBuffer) {
+                isFileOpen = true;
+                ioBufferPos = 0;
+                memset(&header, 0, sizeof(header));
+                header.magic = SHOT_LOG_MAGIC;
+                header.version = SHOT_LOG_VERSION;
+                header.reserved0 = (uint8_t)SHOT_LOG_SAMPLE_SIZE;
+                header.headerSize = SHOT_LOG_HEADER_SIZE;
+                header.sampleInterval = SHOT_LOG_SAMPLE_INTERVAL_MS;
+                header.fieldsMask = SHOT_LOG_FIELDS_MASK_ALL;
+                header.startEpoch = getTime();
+                Profile profile = controller->getProfileManager()->getSelectedProfile();
+                String profId = profile.id;
+                String profName = profile.label;
+#ifdef PRIMUS_BOARD
+                if (auto *pc = controller->getClientController()) {
+                    if (const char *mName = PrimusBoardHooks::manualProfileName(*pc)) {
+                        profName = mName;
+                    }
+                    if (const char *mId = PrimusBoardHooks::manualProfileId(*pc)) {
+                        profId = mId;
+                    }
+                }
+#endif
+                strncpy(header.profileId, profId.c_str(), sizeof(header.profileId) - 1);
+                header.profileId[sizeof(header.profileId) - 1] = '\0';
+                strncpy(header.profileName, profName.c_str(), sizeof(header.profileName) - 1);
+                header.profileName[sizeof(header.profileName) - 1] = '\0';
+                header.phaseTransitionCount = 0;
+                double delayMs = currentBrewDelay > 0.0 ? currentBrewDelay + 0.5 : 0.0;
+                header.brewDelayMs = delayMs > 65535.0 ? 65535 : static_cast<uint16_t>(delayMs);
+            }
+#else
             currentFile = fs->open("/h/" + currentId + ".slog", FILE_WRITE);
             if (currentFile) {
                 isFileOpen = true;
@@ -150,9 +190,21 @@ void ShotHistoryPlugin::record() {
                 header.fieldsMask = SHOT_LOG_FIELDS_MASK_ALL;
                 header.startEpoch = getTime();
                 Profile profile = controller->getProfileManager()->getSelectedProfile();
-                strncpy(header.profileId, profile.id.c_str(), sizeof(header.profileId) - 1);
+                String profId = profile.id;
+                String profName = profile.label;
+#ifdef PRIMUS_BOARD
+                if (auto *pc = controller->getClientController()) {
+                    if (const char *mName = PrimusBoardHooks::manualProfileName(*pc)) {
+                        profName = mName;
+                    }
+                    if (const char *mId = PrimusBoardHooks::manualProfileId(*pc)) {
+                        profId = mId;
+                    }
+                }
+#endif
+                strncpy(header.profileId, profId.c_str(), sizeof(header.profileId) - 1);
                 header.profileId[sizeof(header.profileId) - 1] = '\0';
-                strncpy(header.profileName, profile.label.c_str(), sizeof(header.profileName) - 1);
+                strncpy(header.profileName, profName.c_str(), sizeof(header.profileName) - 1);
                 header.profileName[sizeof(header.profileName) - 1] = '\0';
                 header.phaseTransitionCount = 0; // Initialize phase transition count
                 // Brew delay (ms) the shot ran with; round and clamp into the uint16_t field
@@ -161,6 +213,7 @@ void ShotHistoryPlugin::record() {
                 // Write header placeholder
                 currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
             }
+#endif
         }
         // Derived weight flow (vf fallback, see selectWeightFlow): derive from the same non-negative weight we
         // store in sample.v so the two can never disagree, and skip the EMA update
@@ -218,12 +271,20 @@ void ShotHistoryPlugin::record() {
         }
 
         if (isFileOpen) {
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+            if (psramIoBuffer && ioBufferPos + sizeof(sample) <= PRIMUS_SHOT_BUF_SIZE) {
+                memcpy(psramIoBuffer + ioBufferPos, &sample, sizeof(sample));
+                ioBufferPos += sizeof(sample);
+                sampleCount++;
+            }
+#else
             if (ioBufferPos + sizeof(sample) > sizeof(ioBuffer)) {
                 flushBuffer();
             }
             memcpy(ioBuffer + ioBufferPos, &sample, sizeof(sample));
             ioBufferPos += sizeof(sample);
             sampleCount++;
+#endif
 
             // Track running aggregates for the rolling recent-shots buffer.
             tempSumScaled += sample.ct;
@@ -275,22 +336,39 @@ void ShotHistoryPlugin::record() {
         }
     }
     if (!recording && !extendedRecording && isFileOpen) {
-        flushBuffer();
         // Patch header with sampleCount and duration
         header.sampleCount = sampleCount;
         header.durationMs = millis() - shotStart;
         header.finalExitReason = finalExitReason; // why the shot ended (last phase exit or manual abort)
         float finalWeight = maxRecordedWeight;
         header.finalWeight = finalWeight > 0.0f ? encodeUnsigned(finalWeight, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : 0;
+        unsigned long duration = header.durationMs;
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+        if (duration > 7500 && psramIoBuffer) {
+            currentFile = fs->open("/h/" + currentId + ".slog", FILE_WRITE);
+            if (currentFile) {
+                currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
+                if (ioBufferPos > 0) {
+                    currentFile.write(psramIoBuffer, ioBufferPos);
+                }
+                currentFile.close();
+            }
+        }
+        ioBufferPos = 0;
+        isFileOpen = false;
+        pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are written
+        if (duration > 7500) {
+#else
+        flushBuffer();
         currentFile.seek(0, SeekSet);
         currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
         currentFile.close();
         isFileOpen = false;
         pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are written
-        unsigned long duration = header.durationMs;
         if (duration <= 7500) { // Exclude failed shots and flushes
             fs->remove("/h/" + currentId + ".slog");
         } else {
+#endif
             controller->getSettings().setHistoryIndex(controller->getSettings().getHistoryIndex() + 1);
             cleanupHistory();
 

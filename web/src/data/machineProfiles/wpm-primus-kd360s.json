@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "wpm-primus-kd360s",
+  "name": "WPM Primus (KD360S)",
+  "revision": 1,
+  "requires": {
+    "dualBoiler": true,
+    "pressure": true,
+    "boards": ["WPM-Primus-KD360X", "WPM-Primus-KD360S"]
+  },
+  "settings": {
+    "tankLevelEnabled": true,
+    "steamLevelEnabled": false,
+    "steamRefillMode": 0,
+    "defaultSteamMode": 1,
+    "heaterCoordinationEnabled": false,
+    "targetSteamTemp": 175,
+    "momentaryButtons": false,
+    "pressureScaling": 1,
+    "temperatureOffset": 0
+  },
+  "locks": {
+    "targetSteamTemp": true
+  }
+}

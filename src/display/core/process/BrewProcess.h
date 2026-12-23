@@ -22,6 +22,7 @@ class BrewProcess : public Process {
     PhaseExitReason lastExitReason = PhaseExitReason::NONE; // why the most recent phase ended (for shot history)
     bool holdPhase = false;                                 // phase 0 runs until release() (hold-to-flush, GM-201)
     bool releaseRequested = false;
+    bool skipRequested = false;                             // manual SkipToNext phase transition
     double phaseStartVolume = 0;
     double currentVolume = 0; // most recent volume pushed
     float currentFlow = 0.0f;
@@ -57,6 +58,15 @@ class BrewProcess : public Process {
 
     unsigned long getPhaseDuration() const { return static_cast<long>(currentPhase.duration) * 1000L; }
 
+    bool isLastPhase() const { return phaseIndex + 1 >= profile.phases.size(); }
+
+    bool canSkipPhase() const { return processPhase == ProcessPhase::RUNNING && !isLastPhase(); }
+
+    void skipToNextPhase() {
+        if (canSkipPhase())
+            skipRequested = true;
+    }
+
     // Ends a held first phase; no-op for every other process so callers need not check.
     void release() {
         if (holdPhase && phaseIndex == 0)
@@ -71,8 +81,13 @@ class BrewProcess : public Process {
         if (releaseRequested) {
             return PhaseExitReason::HOLD_RELEASED;
         }
+        if (skipRequested) {
+            return PhaseExitReason::SKIPPED;
+        }
         double volume = currentVolume;
-        if (volume > 0.0) {
+        // Only apply stop-pump drip overshoot prediction on the final phase.
+        // Intermediate weight-triggered phases (e.g. D-Flow Infuse weight >= 4g) do not stop the pump.
+        if (isLastPhase() && volume > 0.0) {
             double currentRate = volumetricRateCalculator.getRate();
             double predictedAddedVolume = currentRate * brewDelay;
             predictedAddedVolume = std::clamp(predictedAddedVolume, 0.0, 8.0);
@@ -135,6 +150,12 @@ class BrewProcess : public Process {
         return startVal + (endVal - startVal) * a;
     }
 
+    float getPumpLimiterRange() const {
+        if (!isAdvancedPump())
+            return 0.0f;
+        return currentPhase.pumpAdvanced.limiterRange;
+    }
+
     float getTemperature() const {
         if (currentPhase.temperature > 0.0f) {
             return currentPhase.temperature;
@@ -144,11 +165,41 @@ class BrewProcess : public Process {
 
     void progress() override {
         // Progress should be called around every 100ms, as defined in PROGRESS_INTERVAL, while the Process is active
+        if (processPhase != ProcessPhase::RUNNING) {
+            return;
+        }
+        // Global pumped-water safety cap (Decent spec_shottail.MaxTotalVolume)
+        if (profile.maxTotalVolume > 0.0f && waterPumped >= profile.maxTotalVolume) {
+            previousPhaseFinished = millis();
+            lastExitReason = PhaseExitReason::TARGET_PUMPED;
+            processPhase = ProcessPhase::FINISHED;
+            finished = millis();
+            return;
+        }
         PhaseExitReason reason;
         while ((reason = currentPhaseExitReason()) != PhaseExitReason::NONE && processPhase == ProcessPhase::RUNNING) {
+            // Debounce noisy sensor triggers (pressure, flow, and intermediate-phase scale weight)
+            // over 3 consecutive 100ms ticks (300ms) so transient spikes never cause premature jumps.
+            const bool needsDebounce =
+                (reason == PhaseExitReason::TARGET_PRESSURE || reason == PhaseExitReason::TARGET_FLOW ||
+                 (!isLastPhase() && (reason == PhaseExitReason::TARGET_VOLUMETRIC || reason == PhaseExitReason::TARGET_RATIO)));
+            if (needsDebounce) {
+                if (pendingExitReason == reason) {
+                    pendingExitTicks++;
+                } else {
+                    pendingExitReason = reason;
+                    pendingExitTicks = 1;
+                }
+                if (pendingExitTicks < EXIT_DEBOUNCE_TICKS) {
+                    return;
+                }
+            }
+            pendingExitReason = PhaseExitReason::NONE;
+            pendingExitTicks = 0;
             previousPhaseFinished = millis();
             lastExitReason = reason; // record why this phase ended for the shot history transition
             releaseRequested = false;
+            skipRequested = false;
             if (phaseIndex + 1 < profile.phases.size()) {
                 phaseStartedPumped = waterPumped;
                 phaseIndex++;
@@ -164,6 +215,10 @@ class BrewProcess : public Process {
                 finished = millis();
             }
         }
+        if (reason == PhaseExitReason::NONE) {
+            pendingExitReason = PhaseExitReason::NONE;
+            pendingExitTicks = 0;
+        }
     }
 
     bool isActive() override { return processPhase == ProcessPhase::RUNNING; }
@@ -178,6 +233,9 @@ class BrewProcess : public Process {
     int getType() override { return MODE_BREW; }
 
   private:
+    static constexpr uint8_t EXIT_DEBOUNCE_TICKS = 3;
+    PhaseExitReason pendingExitReason = PhaseExitReason::NONE;
+    uint8_t pendingExitTicks = 0;
     float phaseStartPressure = 0.0f;
     float phaseStartFlow = 0.0f;
 

@@ -220,6 +220,7 @@ export class TclConverter {
           ? this._toSafeFloat(phaseData.pressure, -1)
           : this._toSafeFloat(phaseData.flow, -1);
       const limitRaw = this._toSafeFloat(phaseData.max_flow_or_pressure, 0);
+      const limiterRangeRaw = this._toSafeFloat(phaseData.max_flow_or_pressure_range, 0);
 
       const newPhase = {
         name: phaseData.name,
@@ -230,6 +231,7 @@ export class TclConverter {
           target: pumpMode,
           pressure: pumpMode === 'pressure' ? setpointRaw : limitRaw,
           flow: pumpMode === 'flow' ? setpointRaw : limitRaw,
+          ...(limiterRangeRaw > 0 ? { limiterRange: limiterRangeRaw } : {}),
         },
         transition: { type: 'instant', duration: 0, adaptive: false },
       };
@@ -329,12 +331,22 @@ export class TclConverter {
     // Profile authors who want per-phase weight stops have the per-frame `weight` field
     // (handled separately during phase parsing).
     // Advanced profiles store the target in `_advanced`; simple profiles use the unsuffixed key.
+    const advancedVolume = this._getTclVal(tclText, 'final_desired_shot_volume_advanced');
+    const simpleVolume = this._getTclVal(tclText, 'final_desired_shot_volume');
+    const maxTotalVolume =
+      normalizedType === 'settings_2c' && advancedVolume > 0 ? advancedVolume : simpleVolume;
+    if (maxTotalVolume > 0) {
+      resultProfile.maxTotalVolume = maxTotalVolume;
+    }
+
     const advancedWeight = this._getTclVal(tclText, 'final_desired_shot_weight_advanced');
     const simpleWeight = this._getTclVal(tclText, 'final_desired_shot_weight');
     const shotWeight =
       normalizedType === 'settings_2c' && advancedWeight > 0 ? advancedWeight : simpleWeight;
     if (shotWeight > 0) {
+      const hasBrewPhase = resultProfile.phases.some(p => p.phase === 'brew');
       for (const phase of resultProfile.phases) {
+        if (hasBrewPhase && phase.phase !== 'brew') continue;
         phase.targets = phase.targets || [];
         const hasVolumetric = phase.targets.some(t => t.type === 'volumetric');
         if (!hasVolumetric) {

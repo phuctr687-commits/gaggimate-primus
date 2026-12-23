@@ -22,6 +22,10 @@ void action_on_load_started(lv_event_t *e) {
 };
 
 void action_on_menu_click(lv_event_t *e) {
+    if (controller.getSystemInfo().capabilities.dualBoiler &&
+        controller.getUI()->getCurrentScreen() == SCREEN_ID_WATER_SCREEN && controller.isWaterValveActive()) {
+        controller.toggleWaterValve();
+    }
     controller.deactivate();
     controller.setMode(MODE_BREW);
     controller.getUI()->changeScreen(SCREEN_ID_MENU_SCREEN_NEW);
@@ -43,7 +47,9 @@ void action_on_steam_screen(lv_event_t *e) {
 
 void action_on_water_screen(lv_event_t *e) {
     controller.getUI()->changeScreen(SCREEN_ID_WATER_SCREEN);
-    controller.setMode(MODE_WATER);
+    if (!controller.getSystemInfo().capabilities.dualBoiler) {
+        controller.setMode(MODE_WATER);
+    }
     controller.deactivate();
 };
 
@@ -197,7 +203,8 @@ void action_on_meter_draw(lv_event_t *e) {
 };
 
 void action_on_steam_temp_lower(lv_event_t *e) {
-    if (!controller.getSystemInfo().capabilities.dualBoiler) {
+    if (!controller.getSystemInfo().capabilities.dualBoiler ||
+        controller.getUI()->getCurrentScreen() == SCREEN_ID_WATER_SCREEN) {
         controller.lowerTemp();
     } else {
         controller.lowerSteamTemp();
@@ -205,7 +212,8 @@ void action_on_steam_temp_lower(lv_event_t *e) {
 };
 
 void action_on_steam_temp_raise(lv_event_t *e) {
-    if (!controller.getSystemInfo().capabilities.dualBoiler) {
+    if (!controller.getSystemInfo().capabilities.dualBoiler ||
+        controller.getUI()->getCurrentScreen() == SCREEN_ID_WATER_SCREEN) {
         controller.raiseTemp();
     } else {
         controller.raiseSteamTemp();
@@ -232,6 +240,16 @@ void action_on_grind_toggle(lv_event_t *e) {
 
 void action_on_simple_process_toggle(lv_event_t *e) {
     if (controller.getSystemInfo().capabilities.dualBoiler && controller.getUI()->getCurrentScreen() == SCREEN_ID_STEAM_SCREEN) {
+#ifdef PRIMUS_BOARD
+        if (auto *client = controller.getClientController()) {
+            if (!controller.isSteamHeaterActive()) {
+                controller.toggleSteamHeater();
+            }
+            client->toggleSteamDispensing();
+            controller.getUI()->markDirty();
+            return;
+        }
+#endif
         controller.toggleSteamHeater();
         controller.getUI()->markDirty();
         return;

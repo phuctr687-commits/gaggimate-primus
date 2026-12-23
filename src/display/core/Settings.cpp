@@ -4,6 +4,10 @@
 #include <algorithm>
 #include <cmath>
 #include <display/util/ColorConversion.h>
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+#include <LittleFS.h>
+#include "PrimusKV.h"
+#endif
 #include <memory>
 #include <nvs.h>
 #include <utility>
@@ -54,18 +58,37 @@ String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &sched
 std::vector<AutoWakeupSchedule>
 PreferencesCodec<std::vector<AutoWakeupSchedule>>::read(Preferences &prefs, const char *key,
                                                         const std::vector<AutoWakeupSchedule> &def) {
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    std::vector<AutoWakeupSchedule> schedules = parseAutoWakeupSchedules(primus_kv::getString(key, ""));
+#else
     std::vector<AutoWakeupSchedule> schedules = parseAutoWakeupSchedules(prefs.getString(key, ""));
+#endif
     return schedules.empty() ? def : schedules;
 }
 
 void PreferencesCodec<std::vector<AutoWakeupSchedule>>::write(Preferences &prefs, const char *key,
                                                               const std::vector<AutoWakeupSchedule> &value) {
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    primus_kv::putString(key, serializeAutoWakeupSchedules(value));
+#else
     prefs.putString(key, serializeAutoWakeupSchedules(value));
+#endif
 }
 
 std::atomic<esp_err_t> MachineProfileSelectionCodec::lastError{ESP_OK};
 
 String MachineProfileSelectionCodec::read(Preferences &prefs, const char *key, const String &def) {
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    if (LittleFS.begin(true, "/littlefs", 16) && LittleFS.exists("/gm_mc_profile.txt")) {
+        File f = LittleFS.open("/gm_mc_profile.txt", "r");
+        if (f) {
+            String s = f.readString();
+            f.close();
+            if (!s.isEmpty())
+                return s;
+        }
+    }
+#endif
     if (prefs.getType(key) != PT_BLOB)
         return prefs.getString(key, def); // Existing firmware stored a string.
     const size_t size = prefs.getBytesLength(key);
@@ -78,6 +101,21 @@ String MachineProfileSelectionCodec::read(Preferences &prefs, const char *key, c
 }
 
 void MachineProfileSelectionCodec::write(Preferences &, const char *key, const String &value) {
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    if (LittleFS.begin(true, "/littlefs", 16)) {
+        File f = LittleFS.open("/gm_mc_profile.txt", "w");
+        if (f) {
+            const size_t written = f.print(value);
+            f.close();
+            if (written == value.length()) {
+                lastError = ESP_OK;
+                return;
+            }
+        }
+    }
+    lastError = ESP_FAIL;
+    return;
+#endif
     // Use the NVS API here to retain the precise error; Preferences only returns a byte count.
     nvs_handle_t handle;
     esp_err_t error = nvs_open(PREFERENCES_KEY, NVS_READWRITE, &handle);
@@ -429,6 +467,26 @@ void Settings::setMaxPumpPower(float max_pump_power) { maxPumpPower.set(max_pump
 
 void Settings::setMinPumpPower(float min_pump_power) { minPumpPower.set(std::clamp(min_pump_power, 0.0f, 1.0f)); }
 
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+void Settings::reloadFromLittleFS() {
+    std::lock_guard<std::mutex> lock(saveMutex);
+    primus_kv::loadFromFs();
+    for (auto *property : registry) {
+        property->load(preferences);
+    }
+    if (steamPid.get().isEmpty()) {
+        const String brewPid = pid.get();
+        const int firstSeparator = brewPid.indexOf(',');
+        const int secondSeparator = brewPid.indexOf(',', firstSeparator + 1);
+        const int feedforwardSeparator = brewPid.indexOf(',', secondSeparator + 1);
+        steamPid.set(feedforwardSeparator >= 0 ? brewPid.substring(0, feedforwardSeparator) : brewPid);
+    }
+    setMachineProfileSelection(machineProfileSelection.get());
+    ESP_LOGI("Settings", "[Primus] Loaded settings from LittleFS (%s), WiFi SSID='%s'",
+             primus_kv::KV_PATH, wifiSsid.get().c_str());
+}
+#endif
+
 bool Settings::doSave() {
     // The periodic task and immediate WebUI saves share one Preferences handle.
     std::lock_guard<std::mutex> lock(saveMutex);
@@ -436,6 +494,25 @@ bool Settings::doSave() {
         return true;
     }
     ESP_LOGI("Settings", "Saving changed settings");
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    if (!primus_kv::isReady())
+        return false;
+    const bool profileChanged = machineProfileSelection.isDirty();
+    for (auto *property : registry) {
+        property->store(preferences);
+    }
+    const bool fsOk = primus_kv::flushToFs();
+    const bool profileSaved =
+        fsOk && (!profileChanged ||
+                 MachineProfileSelectionCodec::read(preferences, "mc_profile", "") == machineProfileSelection.get());
+    if (!profileSaved) {
+        machineProfileSelection.persist();
+        ESP_LOGE("Settings", "[Primus] Could not persist settings to LittleFS");
+    }
+    if (profileChanged && profileSaved)
+        logMachineProfile("Selected", machineProfileSelection.get());
+    return profileSaved;
+#else
     if (!preferences.begin(PREFERENCES_KEY, false)) {
         ESP_LOGE("Settings", "Could not open settings storage");
         return false;
@@ -457,6 +534,7 @@ bool Settings::doSave() {
     if (profileChanged && profileSaved)
         logMachineProfile("Selected", machineProfileSelection.get());
     return profileSaved;
+#endif
 }
 
 [[noreturn]] void Settings::loopTask(void *arg) {

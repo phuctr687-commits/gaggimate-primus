@@ -17,6 +17,9 @@
 #include <esp_err.h>
 #include <esp_heap_caps.h>
 #include <esp_partition.h>
+#ifdef PRIMUS_BOARD
+#include "PrimusWebUI.h"
+#endif
 #include <mbedtls/platform.h>
 #include <vector>
 #include <version.h>
@@ -66,18 +69,25 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         wsHandler.cleanupClients(); // drop dead websocket clients; keep the listener up
     });
     pluginManager->on("controller:ready", [this](Event const &) {
+#ifndef PRIMUS_BOARD
         ota->setControllerVersion(controller->getSystemInfo().version);
         ota->init();
+#endif
     });
     wsHandler.setup(controller, pluginManager);
     wsHandler.onOtaSettings([this](JsonDocument &request) { handleOTASettings(request); });
     wsHandler.onOtaStart([this](JsonDocument &request) { handleOTAStart(request); });
+#ifdef PRIMUS_BOARD
+    wsHandler.setUpdateAvailableProvider([] { return false; });
+#else
     wsHandler.setUpdateAvailableProvider([this] { return ota->isUpdateAvailable() || ota->isUpdateAvailable(true); });
+#endif
 
     setupServer();
 }
 
 void WebUIPlugin::loop() {
+#ifndef PRIMUS_BOARD
     if (updating) {
         // Pass which component is being flashed: a controller update streams the
         // firmware over the controller link (BLE wants low latency), a display update
@@ -88,10 +98,12 @@ void WebUIPlugin::loop() {
         pluginManager->trigger("ota:update:end");
         updating = false;
     }
+#endif
     if (!serverRunning) {
         return;
     }
     const unsigned long now = millis();
+#ifndef PRIMUS_BOARD
     // Skip the (blocking, TLS) update check while a process is active: a brew/steam/grind
     // must not have the control loop stalled for the duration of the handshake, nor compete
     // with it for memory. isActive() is the reliable "a process is running" signal. Subtraction
@@ -102,6 +114,7 @@ void WebUIPlugin::loop() {
         lastUpdateCheck = now;
         updateOTAStatus(ota->getCurrentVersion());
     }
+#endif
     wsHandler.loop(now);
     if (now > lastDns + DNS_PERIOD && dnsServer != nullptr) {
         lastDns = now;
@@ -242,6 +255,9 @@ void WebUIPlugin::setupServer() {
         [this](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
             handleProfileImageBody(request, data, len, index, total);
         });
+#ifdef PRIMUS_BOARD
+    PrimusWebUI::registerRoutes(server, controller);
+#endif
     // The web UI is embedded in firmware flash and served from the memory-mapped blob (see serveWebAsset). It is no
     // longer in LittleFS, so OTA never touches the partition holding profiles/shots. The catch-all onNotFound handles
     // every path not claimed by an explicit server.on()/api route above. [GM-106]
@@ -306,12 +322,17 @@ void WebUIPlugin::handleOTASettings(JsonDocument &request) {
 }
 
 void WebUIPlugin::handleOTAStart(JsonDocument &request) {
+#ifdef PRIMUS_BOARD
+    ESP_LOGW("WebUIPlugin", "Blocked upstream GitHub OTA on Primus build; use manual .bin upload instead");
+    return;
+#else
     updating = true;
     if (request["cp"].is<String>()) {
         updateComponent = request["cp"].as<String>();
     } else {
         updateComponent = "";
     }
+#endif
 }
 
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
@@ -707,6 +728,9 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
         controller->setScaleFactors();
         controller->setHeaterSettings();
         controller->setPumpModelCoeffs();
+#ifdef PRIMUS_BOARD
+        PrimusWebUI::handleSettingsPost(request, controller, profileChanged);
+#endif
     }
 
     JsonDocument doc(&psramAllocator);
@@ -837,6 +861,9 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["integralGain"] = settings.getIntegralGain();
     doc["maxPumpPower"] = settings.getMaxPumpPower();
     doc["minPumpPower"] = settings.getMinPumpPower();
+#ifdef PRIMUS_BOARD
+    PrimusWebUI::appendSettingsJson(doc);
+#endif
     doc["savedScale"] = settings.getSavedScale();
     doc["savedScaleName"] = settings.getSavedScaleName();
 
@@ -932,6 +959,15 @@ void WebUIPlugin::updateOTAStatus(const String &version) {
         return;
     Settings const &settings = controller->getSettings();
     JsonDocument doc(&psramAllocator);
+#ifdef PRIMUS_BOARD
+    doc["latestVersion"] = controller->getSystemInfo().version;
+    doc["tp"] = "res:ota-settings";
+    doc["displayUpdateAvailable"] = false;
+    doc["controllerUpdateAvailable"] = false;
+    doc["displayVersion"] = BUILD_GIT_VERSION;
+    doc["controllerVersion"] = controller->getSystemInfo().version;
+    doc["hardware"] = controller->getSystemInfo().hardware;
+#else
     doc["latestVersion"] = ota->getCurrentVersion();
     doc["tp"] = "res:ota-settings";
     doc["displayUpdateAvailable"] = ota->isUpdateAvailable(false);
@@ -940,6 +976,7 @@ void WebUIPlugin::updateOTAStatus(const String &version) {
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;
     doc["latestVersion"] = ota->getCurrentVersion();
+#endif
     doc["channel"] = settings.getOTAChannel();
     doc["updating"] = updating;
     // LittleFS usage metrics

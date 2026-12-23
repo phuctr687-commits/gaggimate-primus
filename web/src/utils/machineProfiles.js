@@ -166,6 +166,7 @@ export function normalizeProfile(input) {
   return profile;
 }
 export function machineBoardName(board, capabilities = {}) {
+  if (/primus/i.test(board)) return 'WPM Primus';
   if (capabilities.dualBoiler) return 'GaggiMate Max';
   if (/pro.*lego/i.test(board)) return 'GaggiMate Pro Lego';
   if (/pro/i.test(board)) return 'GaggiMate Pro';

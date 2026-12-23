@@ -18,6 +18,8 @@ export const CHECKBOX_KEYS = [
   'clock24hFormat',
   'autowakeupEnabled',
   'smartGrindToggle',
+  'primusFlowLimit',
+  'primusPidOverride',
 ];
 
 export function splitPidString(pidString) {

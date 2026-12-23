@@ -77,7 +77,7 @@
     "label": "Steam temperature (\u00b0C)",
     "type": "integer",
     "min": 100,
-    "max": 165
+    "max": 210
   },
   "targetWaterTemp": {
     "label": "Water temperature (\u00b0C)",

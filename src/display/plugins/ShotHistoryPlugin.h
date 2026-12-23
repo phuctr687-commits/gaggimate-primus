@@ -78,6 +78,11 @@ class ShotHistoryPlugin : public Plugin {
     File currentFile;
     ShotLogHeader header{};
     uint32_t sampleCount = 0;
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    // Buffer entire shot in PSRAM on Primus so LittleFS Flash writes never starve RGB LCD DMA mid-shot.
+    static constexpr size_t PRIMUS_SHOT_BUF_SIZE = 65536;
+    uint8_t *psramIoBuffer = nullptr;
+#endif
     uint8_t ioBuffer[4096];
     size_t ioBufferPos = 0; // bytes used
 

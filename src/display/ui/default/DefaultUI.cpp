@@ -1,4 +1,9 @@
 #include "DefaultUI.h"
+#ifdef PRIMUS_BOARD
+#include "PrimusManualUI.h"
+#include "PrimusOverlayUI.h"
+#include "PrimusSettingsUI.h"
+#endif
 
 #include <WiFi.h>
 #include <display/core/Controller.h>
@@ -7,9 +12,11 @@
 #include <display/core/process/Process.h>
 #include <display/core/zones.h>
 #ifndef GAGGIMATE_SIM // hardware panel drivers are device-only
+#ifndef PRIMUS_BOARD
 #include <display/drivers/AmoledDisplayDriver.h>
 #include <display/drivers/LilyGoDriver.h>
 #include <display/drivers/WaveshareDriver.h>
+#endif
 #include <display/drivers/common/LV_Helper.h>
 #endif
 #include <cmath>
@@ -230,6 +237,8 @@ void DefaultUI::init() {
     pluginManager->on("controller:process:start", triggerRender);
     pluginManager->on("boiler:steamHeater:activate", triggerRender);
     pluginManager->on("boiler:steamHeater:deactivate", triggerRender);
+    pluginManager->on("controller:waterValve:activate", triggerRender);
+    pluginManager->on("controller:waterValve:deactivate", triggerRender);
     pluginManager->on("controller:mode:change", [this](Event const &event) {
         mode = event.getInt("value");
         if (mode >= MODE_STANDBY && mode <= MODE_GRIND)
@@ -319,6 +328,9 @@ void DefaultUI::init() {
     });
     pluginManager->on("controller:volumetric-measurement:active:change", [=](Event const &event) {
         double newWeight = event.getFloat("value");
+#ifdef PRIMUS_BOARD
+        PrimusManualUI::setLiveScaleWeight(static_cast<float>(newWeight));
+#endif
         if (round(newWeight * 10.0) != round(activeWeight * 10.0)) {
             activeWeight = newWeight;
             rerender = true;
@@ -604,6 +616,9 @@ void DefaultUI::setupPanel() {
     // Set initial brightness based on settings
     const ::Settings &settings = controller->getSettings();
     setBrightness(settings.getMainBrightness());
+#ifdef PRIMUS_BOARD
+    PrimusOverlayUI::onPanelReady(controller);
+#endif
 }
 
 void DefaultUI::setupState() {
@@ -634,20 +649,23 @@ void DefaultUI::setupState() {
     effect_mgr.use_effect([this]() { return currentScreen == SCREEN_ID_MENU_SCREEN_NEW; },
                           [this]() {
                               int radius = 135;
-                              int count = 4;
-                              if (!grindAvailable)
-                                  count--;
-                              if (dualBoiler)
-                                  count--;
+#ifdef PRIMUS_BOARD
+                              const bool waterAvailable = true;
+#else
+                              const bool waterAvailable = !dualBoiler;
+#endif
+                              int count = 2 + (waterAvailable ? 1 : 0) + (grindAvailable ? 1 : 0);
                               int step = 360 / count;
                               int rotationOffset = count == 4 ? 45 : count == 2 ? 90 : 0;
-                              positionMenuIcon(objects.btn_brew_1, step * 0 - rotationOffset, radius);
-                              positionMenuIcon(objects.btn_steam_1, step * 1 - rotationOffset, radius);
-                              positionMenuIcon(objects.btn_water_1, step * 2 - rotationOffset, radius);
-                              positionMenuIcon(objects.btn_grind_1, step * 3 - rotationOffset, radius);
-                              // positionMenuIcon(objects.btn_settings_1, step * (3 + iconOffset) - rotationOffset, radius);
+                              int slot = 0;
+                              positionMenuIcon(objects.btn_brew_1, step * slot++ - rotationOffset, radius);
+                              positionMenuIcon(objects.btn_steam_1, step * slot++ - rotationOffset, radius);
+                              if (waterAvailable)
+                                  positionMenuIcon(objects.btn_water_1, step * slot++ - rotationOffset, radius);
+                              if (grindAvailable)
+                                  positionMenuIcon(objects.btn_grind_1, step * slot++ - rotationOffset, radius);
                           },
-                          &grindAvailable);
+                          &grindAvailable, &dualBoiler);
 }
 
 // AP mode: join-network QR (the captive portal opens the web UI); on Wi-Fi: the device URL.
@@ -695,6 +713,20 @@ void DefaultUI::handleScreenChange() {
             setBrightness(settings.getMainBrightness());
         }
         eez_flow_set_screen(targetScreen, LV_SCR_LOAD_ANIM_NONE, 0, 0);
+#ifdef PRIMUS_BOARD
+        if (targetScreen == SCREEN_ID_INFO_SCREEN) {
+            PrimusSettingsUI::attachToInfoScreen(objects.info_screen, controller);
+        }
+        if (targetScreen == SCREEN_ID_STEAM_SCREEN) {
+            PrimusSettingsUI::attachSteamLevelBadge(objects.steam_screen, controller);
+        }
+        if (targetScreen == SCREEN_ID_WATER_SCREEN) {
+            if (objects.water_down_temp_button) lv_obj_add_flag(objects.water_down_temp_button, LV_OBJ_FLAG_HIDDEN);
+            if (objects.water_up_temp_button) lv_obj_add_flag(objects.water_up_temp_button, LV_OBJ_FLAG_HIDDEN);
+            if (objects.target_temp3) lv_obj_add_flag(objects.target_temp3, LV_OBJ_FLAG_HIDDEN);
+            if (objects.image10) lv_obj_add_flag(objects.image10, LV_OBJ_FLAG_HIDDEN);
+        }
+#endif
         // Dial widgets are created lazily by EEZ, so apply the current choice after
         // the new screen's pair of indicators exists.
         applyGaugeSetpointStyle(gaugeSetpointsInside);
@@ -781,9 +813,17 @@ void DefaultUI::updateState() {
     dualBoiler = controller->getSystemInfo().capabilities.dualBoiler ? 1 : 0;
 
     uiFlags.brew_adjustments(brewScreenState == BrewScreenState::Settings);
+#ifdef PRIMUS_BOARD
+    const bool primusSteamSpraying =
+        (controller->getClientController() != nullptr && controller->getClientController()->isSteamDispensing());
+    uiFlags.active(dualBoiler && currentScreen == SCREEN_ID_STEAM_SCREEN   ? primusSteamSpraying
+                   : dualBoiler && currentScreen == SCREEN_ID_WATER_SCREEN ? controller->isWaterValveActive()
+                                                                           : controller->isActive());
+#else
     uiFlags.active(dualBoiler && currentScreen == SCREEN_ID_STEAM_SCREEN   ? controller->isSteamHeaterActive()
                    : dualBoiler && currentScreen == SCREEN_ID_WATER_SCREEN ? controller->isWaterValveActive()
                                                                            : controller->isActive());
+#endif
     uiFlags.grind_active(controller->isGrindActive());
     uiFlags.grind_volumetric(controller->isVolumetricAvailable() && settings.isVolumetricTarget());
     uiFlags.heating_flash(heatingFlash);
@@ -878,6 +918,9 @@ void DefaultUI::updateWarnings() {
     const String labels = wm.getLabels();
     if (stringChanged(warnings.labels(), labels.c_str()))
         warnings.labels(labels.c_str());
+#ifdef PRIMUS_BOARD
+    PrimusOverlayUI::updateAlerts(controller, mode);
+#endif
 }
 
 static void populateProfileInfo(ProfileInfoValue &info, const Profile &profile, bool isCurrent, bool hasImage, bool imageLoaded) {
@@ -930,9 +973,18 @@ void DefaultUI::updateBoiler() {
     bool showSteamTemp = dualBoiler && currentScreen == SCREEN_ID_STEAM_SCREEN;
     boiler.current_temperature(showSteamTemp ? controller->getCurrentSteamTemp() : controller->getCurrentTemp());
     boiler.target_temperature(showSteamTemp ? controller->getTargetSteamTemp() : controller->getTargetTemp());
+#ifdef PRIMUS_BOARD
+    if (currentScreen == SCREEN_ID_STEAM_SCREEN) {
+        PrimusSettingsUI::updateSteamLevelBadge();
+    }
+#endif
     boiler.current_pressure(pressure);
     boiler.target_pressure(controller->getTargetPressure());
+#ifdef PRIMUS_BOARD
+    boiler.max_temperature(showSteamTemp ? 210.0f : 160.0f);
+#else
     boiler.max_temperature(160.0f);
+#endif
     boiler.max_pressure(settings.getPressureScaling());
 }
 
@@ -1437,7 +1489,7 @@ String DefaultUI::getErrorMessage() { return controller->getSystemStateMessage()
 void DefaultUI::applyTheme() {
     const ::Settings &settings = controller->getSettings();
     int newThemeMode = settings.getThemeMode();
-#ifndef GAGGIMATE_SIM // Amoled-specific black theme override is device-only
+#if !defined(GAGGIMATE_SIM) && !defined(PRIMUS_BOARD) // Amoled-specific black theme override is device-only
     if (newThemeMode == 0 && panelDriver == AmoledDisplayDriver::getInstance()) {
         newThemeMode = THEME_ID_AMOLED_DARK;
     }

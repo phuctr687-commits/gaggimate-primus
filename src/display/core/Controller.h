@@ -1,7 +1,11 @@
 #ifndef CONTROLLER_H
 #define CONTROLLER_H
 
+#ifdef PRIMUS_BOARD
+#include "PrimusControllerClient.h"
+#else
 #include "GaggiMateClient.h"
+#endif
 #include "PluginManager.h"
 #include "Settings.h"
 #include "SystemInfo.h"
@@ -153,6 +157,8 @@ class Controller {
     bool isHardwareScaleCell2Valid() const { return hardwareScaleCell2Valid.load(); }
     void onFlush();
     void onFlushRelease(); // ends a hold-to-flush; no-op otherwise
+    bool canSkipBrewPhase() const;
+    void skipBrewPhase(); // manually advances to the next phase (Decent SkipToNext)
     int getWaterLevel() const {
         if (tankLevelPresent)
             return tankLevelOK ? 100 : 0;
@@ -192,7 +198,11 @@ class Controller {
 
     SystemInfo getSystemInfo() const { return systemInfo; }
 
+#ifdef PRIMUS_BOARD
+    PrimusControllerClient *getClientController() { return &comms; }
+#else
     GaggiMateClient *getClientController() { return &comms; }
+#endif
 
   private:
     // Initialization methods
@@ -249,7 +259,11 @@ class Controller {
     DefaultUI *ui = nullptr;
     bool gaugeSetpointsInside = false;
 #endif
+#ifdef PRIMUS_BOARD
+    PrimusControllerClient comms;
+#else
     GaggiMateClient comms;
+#endif
     ButtonHandler buttons;
     hw_timer_t *timer = nullptr;
     Settings settings;

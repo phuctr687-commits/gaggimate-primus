@@ -64,7 +64,9 @@ void WarningManager::evaluate() {
     const bool scaleExpected = settings.getSavedScale() != "" ||
                                (controller->getMode() != MODE_GRIND && settings.getPreferredScaleSource() == "hardware");
 
-    active[WARNING_WATER] = controller->getSystemInfo().capabilities.tof && controller->isLowWaterLevel();
+    const bool tofLowWater = controller->getSystemInfo().capabilities.tof && controller->isLowWaterLevel();
+    const bool tankSwitchEmpty = controller->hasTankLevel() && !controller->isTankLevelOK();
+    active[WARNING_WATER] = tofLowWater || tankSwitchEmpty;
     active[WARNING_FLUSH] = controller->isFlushPending();
     active[WARNING_SWITCH] = controller->isSteamSwitchOn();
     active[WARNING_SCALE_CONNECTED] = !scaleConnected && scaleExpected;

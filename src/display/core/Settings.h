@@ -98,6 +98,9 @@ using SettingsCallback = std::function<void(Settings *)>;
 class Settings {
   public:
     Settings();
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    void reloadFromLittleFS();
+#endif
 
     void batchUpdate(const SettingsCallback &callback);
     bool save(bool noDelay = false);

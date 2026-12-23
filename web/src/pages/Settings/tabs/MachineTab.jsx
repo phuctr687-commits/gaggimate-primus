@@ -1,5 +1,6 @@
 import { isProfileFieldLocked } from '../../../utils/machineProfiles.js';
 import { PhysicalButtonsSection } from './PhysicalButtonsSection.jsx';
+import { PrimusMachinePanel } from './PrimusMachinePanel.jsx';
 import { MachineProfileControl } from '../../../components/MachineProfileControl.jsx';
 import { MachineProfileFields } from '../../../components/MachineProfileFields.jsx';
 import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hooks';
@@ -166,6 +167,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
           />
         </Section>
       </div>
+      <PrimusMachinePanel formData={formData} onChange={onChange} setField={setField} />
       <Section title={t`Heating & Pump Settings`} className='h-full'>
         <div className='space-y-6'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>

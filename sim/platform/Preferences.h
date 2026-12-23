@@ -36,6 +36,16 @@ class Preferences {
         auto it = kv().find(key);
         return it == kv().end() ? def : (int32_t)strtol(it->second.c_str(), nullptr, 10);
     }
+    size_t putUChar(const char *key, uint8_t value) { return setRaw(key, std::to_string(value)); }
+    uint8_t getUChar(const char *key, uint8_t def = 0) {
+        auto it = kv().find(key);
+        return it == kv().end() ? def : static_cast<uint8_t>(strtoul(it->second.c_str(), nullptr, 10));
+    }
+    size_t putUShort(const char *key, uint16_t value) { return setRaw(key, std::to_string(value)); }
+    uint16_t getUShort(const char *key, uint16_t def = 0) {
+        auto it = kv().find(key);
+        return it == kv().end() ? def : static_cast<uint16_t>(strtoul(it->second.c_str(), nullptr, 10));
+    }
     size_t putUInt(const char *key, uint32_t value) { return setRaw(key, std::to_string(value)); }
     uint32_t getUInt(const char *key, uint32_t def = 0) {
         auto it = kv().find(key);

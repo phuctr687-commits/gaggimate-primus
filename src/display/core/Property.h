@@ -10,6 +10,9 @@
 // Type-specific NVS access used by Property<T>; add a specialization to support a new type.
 template <typename T> struct PreferencesCodec;
 
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+#include "PrimusKV.h"
+#else
 template <> struct PreferencesCodec<int> {
     static int read(Preferences &prefs, const char *key, const int &def) { return prefs.getInt(key, def); }
     static void write(Preferences &prefs, const char *key, const int &value) { prefs.putInt(key, value); }
@@ -50,6 +53,7 @@ template <> struct PreferencesCodec<std::vector<String>> {
         prefs.putString(key, implode(value, ","));
     }
 };
+#endif
 
 class PropertyBase {
   public:

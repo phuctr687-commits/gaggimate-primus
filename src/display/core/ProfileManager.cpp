@@ -1,5 +1,7 @@
 #include "ProfileManager.h"
 #include <ArduinoJson.h>
+#include <LittleFS.h>
+#include <Preferences.h>
 #include <display/core/ProfileImage.h>
 #include <display/core/system_profiles.h>
 #include <display/util/FsUtil.h>
@@ -65,6 +67,35 @@ void ProfileManager::ensureSystemProfiles() {
             ESP_LOGI("ProfileManager", "Created system profile %s", seed.id.c_str());
         else
             ESP_LOGE("ProfileManager", "Failed to create system profile %s", seed.id.c_str());
+    }
+
+    // Seed editable D-Flow preset once so user edits or deletions are preserved across reboots.
+    // Stored as a tiny marker in LittleFS (migrated from legacy NVS "profiles" namespace).
+    static constexpr const char *DFLOW_PRESET_ID = "dflow-default";
+    static constexpr const char *DFLOW_SEEDED_FILE = "/dflow_seeded.flag";
+    bool seeded = LittleFS.exists(DFLOW_SEEDED_FILE);
+    if (!seeded) {
+        Preferences prefs;
+        if (prefs.begin("profiles", true)) {
+            seeded = prefs.getBool("dflow_seeded", false);
+            prefs.end();
+        }
+        if (!seeded && !profileExists(DFLOW_PRESET_ID)) {
+            Profile dflow = makeDFlowProfile(DFLOW_PRESET_ID);
+            if (saveProfile(dflow)) {
+                addFavoritedProfile(dflow.id);
+                ESP_LOGI("ProfileManager", "Seeded D-Flow preset profile %s", dflow.id.c_str());
+            }
+        }
+        File f = LittleFS.open(DFLOW_SEEDED_FILE, "w");
+        if (f) {
+            f.print("1");
+            f.close();
+        }
+        if (prefs.begin("profiles", false)) {
+            prefs.clear();
+            prefs.end();
+        }
     }
 }
 

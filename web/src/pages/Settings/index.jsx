@@ -422,6 +422,7 @@ export function Settings() {
         setFormData(updatedData);
         setImportNotice(null);
         setImportedKeys(new Set());
+        window.dispatchEvent(new Event('primus-settings-save'));
       } catch (error) {
         console.error('Failed to save settings:', error);
         window.alert(error.message);

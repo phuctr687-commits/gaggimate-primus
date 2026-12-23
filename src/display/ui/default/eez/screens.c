@@ -3818,7 +3818,11 @@ void tick_screen_menu_screen_new() {
     (void)flowState;
     tick_user_widget_dials(getFlowState(flowState, 0), 41, &state->new_menu_dials);
     {
+#ifdef PRIMUS_BOARD
+        bool new_val = false;
+#else
         bool new_val = evalBooleanProperty(flowState, 5, 3, "Failed to evaluate Hidden flag");
+#endif
         bool cur_val = lv_obj_has_flag(objects.btn_water_1, LV_OBJ_FLAG_HIDDEN);
         if (new_val != cur_val) {
             tick_value_change_obj = objects.btn_water_1;

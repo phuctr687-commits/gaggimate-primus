@@ -22,3 +22,8 @@ sim_data/
 out/
 
 web/store
+
+# Never commit compiled firmware binaries
+*.bin
+*.elf
+!docs/boot_app0.bin

@@ -1,4 +1,7 @@
 #include "WebSocketHandler.h"
+#ifdef PRIMUS_BOARD
+#include <display/core/PrimusBoardHooks.h>
+#endif
 #include <algorithm>
 #include <display/core/Controller.h>
 #include <display/core/ProfileManager.h>
@@ -415,7 +418,14 @@ void WebSocketHandler::publishState(unsigned long now) {
     doc["tp"] = "evt:status";
     doc["m"] = controller->getMode();
     const Profile &profile = controller->getProfileManager()->getSelectedProfile();
+#ifdef PRIMUS_BOARD
+    const char *manualName = controller->getClientController()
+                                 ? PrimusBoardHooks::manualProfileName(*controller->getClientController())
+                                 : nullptr;
+    doc["p"] = manualName ? String(manualName) : profile.label;
+#else
     doc["p"] = profile.label;
+#endif
     doc["puid"] = profile.id;
     const auto &caps = controller->getSystemInfo().capabilities;
     doc["sa"] = controller->isSteamHeaterActive();

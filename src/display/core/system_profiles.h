@@ -52,4 +52,51 @@ inline Profile makeDescalingProfile(const char *id) {
     return profile;
 }
 
+// Editable D-Flow preset (Londinium family: fast fill -> pressurized scale-triggered soak -> flow-limited pouring)
+inline Profile makeDFlowProfile(const char *id) {
+    Profile profile{};
+    profile.id = id;
+    profile.label = "D-Flow Standard";
+    profile.description = "Fast pre-pressurize -> 3bar soak (4g scale stop) -> 8.5bar flow-limited 1.7ml/s extraction";
+    profile.type = "pro";
+    profile.utility = false;
+    profile.temperature = 93.0f;
+    profile.maxTotalVolume = 100.0f;
+
+    Phase fill{};
+    fill.name = "Fill";
+    fill.phase = PhaseType::PHASE_TYPE_PREINFUSION;
+    fill.valve = 1;
+    fill.duration = 15.0f;
+    fill.pumpIsSimple = false;
+    fill.pumpAdvanced = PumpAdvanced{PumpTarget::PUMP_TARGET_FLOW, 3.0f, 8.0f, 0.6f};
+    fill.transition = Transition{TransitionType::INSTANT, TransitionTarget::TIME, 0.0f, false};
+    fill.targets.push_back(Target{TargetType::TARGET_TYPE_PRESSURE, TargetOperator::GTE, 3.0f});
+    profile.phases.push_back(fill);
+
+    Phase infuse{};
+    infuse.name = "Infuse";
+    infuse.phase = PhaseType::PHASE_TYPE_PREINFUSION;
+    infuse.valve = 1;
+    infuse.duration = 45.0f;
+    infuse.pumpIsSimple = false;
+    infuse.pumpAdvanced = PumpAdvanced{PumpTarget::PUMP_TARGET_PRESSURE, 3.0f, 1.0f, 0.6f};
+    infuse.transition = Transition{TransitionType::INSTANT, TransitionTarget::TIME, 0.0f, false};
+    infuse.targets.push_back(Target{TargetType::TARGET_TYPE_VOLUMETRIC, TargetOperator::GTE, 4.0f});
+    profile.phases.push_back(infuse);
+
+    Phase pour{};
+    pour.name = "Pour";
+    pour.phase = PhaseType::PHASE_TYPE_BREW;
+    pour.valve = 1;
+    pour.duration = 60.0f;
+    pour.pumpIsSimple = false;
+    pour.pumpAdvanced = PumpAdvanced{PumpTarget::PUMP_TARGET_PRESSURE, 8.5f, 1.7f, 0.6f};
+    pour.transition = Transition{TransitionType::INSTANT, TransitionTarget::TIME, 0.0f, false};
+    pour.targets.push_back(Target{TargetType::TARGET_TYPE_VOLUMETRIC, TargetOperator::GTE, 36.0f});
+    profile.phases.push_back(pour);
+
+    return profile;
+}
+
 #endif // SYSTEM_PROFILES_H

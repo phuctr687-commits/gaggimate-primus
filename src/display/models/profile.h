@@ -27,6 +27,7 @@ enum class PhaseExitReason : uint8_t {
     ABORTED = 7,           // shot manually stopped before the process finished
     HOLD_RELEASED = 8,     // held phase ended because the button was released (hold-to-flush)
     TARGET_RATIO = 9,      // ratio target reached
+    SKIPPED = 10,          // phase manually skipped by user (Decent SkipToNext)
 };
 
 struct Target {
@@ -46,6 +47,7 @@ struct PumpAdvanced {
     PumpTarget target; // "pressure" | "flow"
     float pressure;
     float flow;
+    float limiterRange = 0.0f; // soft-limiter transition band (0 = controller default)
 };
 
 struct Transition {
@@ -196,6 +198,7 @@ struct Profile {
     bool utility = false;
     float temperature;
     float dose = 0;
+    float maxTotalVolume = 0.0f; // global pumped-water safety cap in ml (0 = disabled)
     bool favorite = false;
     bool selected = false;
     std::vector<Phase> phases;
@@ -329,6 +332,7 @@ inline bool parseProfile(const JsonObject &obj, Profile &profile) {
     profile.description = obj["description"].as<String>();
     profile.temperature = obj["temperature"].as<float>();
     profile.dose = obj["dose"].as<float>();
+    profile.maxTotalVolume = obj["maxTotalVolume"].is<float>() ? obj["maxTotalVolume"].as<float>() : 0.0f;
     profile.favorite = obj["favorite"] | false;
     profile.selected = obj["selected"] | false;
     profile.utility = obj["utility"] | false;
@@ -356,6 +360,8 @@ inline bool parseProfile(const JsonObject &obj, Profile &profile) {
                 pump["target"].as<String>() == "pressure" ? PumpTarget::PUMP_TARGET_PRESSURE : PumpTarget::PUMP_TARGET_FLOW;
             phase.pumpAdvanced.pressure = pump["pressure"].as<float>();
             phase.pumpAdvanced.flow = pump["flow"].as<float>();
+            phase.pumpAdvanced.limiterRange =
+                pump["limiterRange"].is<float>() ? pump["limiterRange"].as<float>() : 0.0f;
         }
 
         if (p["transition"].is<JsonObject>()) {
@@ -439,6 +445,9 @@ inline void writeProfile(JsonObject &obj, const Profile &profile) {
     obj["description"] = profile.description;
     obj["temperature"] = profile.temperature;
     obj["dose"] = profile.dose;
+    if (profile.maxTotalVolume > 0.0f) {
+        obj["maxTotalVolume"] = profile.maxTotalVolume;
+    }
     obj["favorite"] = profile.favorite;
     obj["selected"] = profile.selected;
     obj["utility"] = profile.utility;
@@ -487,6 +496,9 @@ inline void writeProfile(JsonObject &obj, const Profile &profile) {
             pump["target"] = phase.pumpAdvanced.target == PumpTarget::PUMP_TARGET_PRESSURE ? "pressure" : "flow";
             pump["pressure"] = phase.pumpAdvanced.pressure;
             pump["flow"] = phase.pumpAdvanced.flow;
+            if (phase.pumpAdvanced.limiterRange > 0.0f) {
+                pump["limiterRange"] = phase.pumpAdvanced.limiterRange;
+            }
         }
 
         if (!phase.targets.empty()) {

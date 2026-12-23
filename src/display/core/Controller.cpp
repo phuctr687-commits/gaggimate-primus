@@ -1,4 +1,10 @@
 #include "Controller.h"
+#ifdef PRIMUS_BOARD
+#include "PrimusBoardHooks.h"
+#endif
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+#include <display/drivers/PrimusDriver.h>
+#endif
 #include "ArduinoJson.h"
 #include "esp_coexist.h"
 #include "esp_sntp.h"
@@ -42,9 +48,11 @@
 #include <SdlDriver.h> // desktop SDL panel stands in for the hardware drivers
 #else
 #include <Preferences.h>
+#ifndef PRIMUS_BOARD
 #include <display/drivers/AmoledDisplayDriver.h>
 #include <display/drivers/LilyGoDriver.h>
 #include <display/drivers/WaveshareDriver.h>
+#endif
 #endif
 
 const String LOG_TAG = F("Controller");
@@ -57,6 +65,9 @@ float normalizeWeightForDisplay(double measurement) {
 
 void Controller::setup() {
     mode = MODE_STANDBY;
+#ifdef PRIMUS_BOARD
+    PrimusBoardHooks::earlyInit(comms);
+#endif
 
     // Web assets are served from this partition. LittleFS (not SPIFFS): SPIFFS
     // has no directory tree, so stat()/exists() is O(whole filesystem) and a
@@ -67,6 +78,9 @@ void Controller::setup() {
     if (!LittleFS.begin(true, "/littlefs", 16)) {
         Serial.println(F("An Error has occurred while mounting LittleFS"));
     }
+#if defined(PRIMUS_BOARD) && !defined(GAGGIMATE_SIM)
+    settings.reloadFromLittleFS();
+#endif
 
     setupPanel();
 
@@ -164,6 +178,11 @@ void Controller::connect() {
 
     updateLastAction();
     initialized = true;
+#ifdef PRIMUS_BOARD
+    if (settings.isSetupDone()) {
+        deactivateStandby();
+    }
+#endif
 }
 
 #if !defined(GAGGIMATE_HEADLESS) && !defined(GAGGIMATE_SIM)
@@ -200,6 +219,9 @@ void Controller::setupPanel() {
     driver->init();
 #elif defined(GAGGIMATE_SIM)
     driver = SdlDriver::getInstance(); // desktop SDL panel
+    driver->init();
+#elif defined(PRIMUS_BOARD)
+    driver = PrimusDriver::getInstance();
     driver->init();
 #else
     // The panel can't change after flashing, so cache the detection result in NVS
@@ -342,9 +364,14 @@ void Controller::setupBluetooth() {
             requestStateResend();
     });
     comms.onTankLevel([this](bool present, bool full) {
+        const bool wasOk = tankLevelOK;
         tankLevelPresent = present;
         tankLevelOK = full;
         tankLevelKnown = present;
+        if (present && !full && wasOk && isActive()) {
+            ESP_LOGW(LOG_TAG, "Water tank empty during active process - stopping brew/dispense");
+            deactivate();
+        }
     });
     comms.onSteamLevel([this](bool low) { onSteamLevelRead(low); });
     comms.onButtonState([this](uint8_t index, bool pressed) {
@@ -352,6 +379,24 @@ void Controller::setupBluetooth() {
             onSteamLevelRead(pressed);
             return;
         }
+#ifdef PRIMUS_BOARD
+        if (index == 0 && comms.getManualControlMode() != PrimusControllerClient::ManualControlMode::Off) {
+            if (pressed) {
+                if (mode != MODE_BREW) {
+                    setMode(MODE_BREW);
+                }
+                if (!isActive()) {
+                    activate(true);
+                }
+            } else {
+                if (isActive()) {
+                    deactivate();
+                }
+                clear();
+            }
+            return;
+        }
+#endif
         ESP_LOGV(LOG_TAG, "Button %d changed to %d", index, pressed);
         buttons.setConfig(buttonConfig()); // settings may have changed since the last edge
         buttons.onRawState(index, pressed, millis());
@@ -489,6 +534,13 @@ void Controller::onIncompatibleController(const String &infoJson) {
 }
 
 void Controller::setupWifi() {
+#ifdef QEMU_BUILD
+    ESP_LOGI(LOG_TAG, "[QEMU] Skipping WiFi radio init (no RF SAR2 emulation)");
+    return;
+#endif
+#ifdef PRIMUS_BOARD
+    PrimusBoardHooks::beforeWifiInit();
+#endif
     // Generate and persist a WPA2 AP password on first start
     if (settings.getWifiApPassword().isEmpty()) {
         settings.setWifiApPassword(generateShortID(DEFAULT_WIFI_AP_PASSWORD_LENGTH));
@@ -894,7 +946,12 @@ float Controller::getTargetSteamTemp() const {
     if (brewHeaterTestActive)
         return 0.0f;
     if (mode != MODE_STANDBY && (!systemInfo.capabilities.dualBoiler || isSteamHeaterActive())) {
+#ifdef PRIMUS_BOARD
+        return comms.isSteamDispensing() ? comms.getSteamActiveTargetC()
+                                         : comms.getSteamIdleTargetC();
+#else
         return settings.getTargetSteamTemp();
+#endif
     }
     return 0.0f;
 }
@@ -1007,17 +1064,25 @@ void Controller::lowerTemp() {
 }
 
 void Controller::raiseSteamTemp() {
+#ifdef PRIMUS_BOARD
+    PrimusBoardHooks::raiseSteamLevel(comms, settings, pluginManager);
+#else
     float temp = getTargetSteamTemp();
     temp = constrain(temp + 1.0f, MIN_TEMP, MAX_TEMP);
     settings.setTargetSteamTemp(static_cast<int>(temp));
     pluginManager->trigger("boiler:targetSteamTemperature:change", "value", temp);
+#endif
 }
 
 void Controller::lowerSteamTemp() {
+#ifdef PRIMUS_BOARD
+    PrimusBoardHooks::lowerSteamLevel(comms, settings, pluginManager);
+#else
     float temp = getTargetSteamTemp();
     temp = constrain(temp - 1.0f, MIN_TEMP, MAX_TEMP);
     settings.setTargetSteamTemp(static_cast<int>(temp));
     pluginManager->trigger("boiler:targetSteamTemperature:change", "value", temp);
+#endif
 }
 
 void Controller::raiseBrewTarget() {
@@ -1129,6 +1194,9 @@ void Controller::updateControl() {
                     pump.pressure += settings.getPressureOffset();
                 }
                 pump.flow = brewProcess->getPumpFlow();
+#ifdef PRIMUS_BOARD
+                comms.setPumpLimiterRange(brewProcess->getPumpLimiterRange());
+#endif
                 targetPressure = brewProcess->getPumpPressure();
                 targetFlow = brewProcess->getPumpFlow();
                 handled = true;
@@ -1191,11 +1259,19 @@ void Controller::updateControl() {
     }
 
     if (!handled) {
+#ifdef PRIMUS_BOARD
+        comms.setPumpLimiterRange(0.0f);
+#endif
         targetPressure = 0.0f;
         targetFlow = 0.0f;
         relay.open = active && proc->isRelayActive();
         pump.mode = PumpControlMode::Power;
         pump.power = active ? proc->getPumpValue() : 0;
+#ifdef PRIMUS_BOARD
+        if (active && proc && proc->getType() == MODE_BREW) {
+            PrimusBoardHooks::applyManualTelemetryTargets(comms, targetPressure, targetFlow);
+        }
+#endif
     }
 
     if (full || pump != lastPump)
@@ -1245,6 +1321,13 @@ void Controller::activate(bool ignoreWarnings) {
     }
     switch (mode) {
     case MODE_BREW:
+#ifdef PRIMUS_BOARD
+        if (comms.getManualControlMode() != PrimusControllerClient::ManualControlMode::Off) {
+            startProcess(new BrewProcess(PrimusBoardHooks::makeManualBrewProfile(comms, getTargetTemp()),
+                                         ProcessTarget::TIME, 0.0));
+            break;
+        }
+#endif
         startProcess(new BrewProcess(profileManager->getSelectedProfile(),
                                      profileManager->getSelectedProfile().isVolumetric() && isVolumetricAvailable()
                                          ? ProcessTarget::VOLUMETRIC
@@ -1675,6 +1758,24 @@ void Controller::onFlushRelease() {
     if (currentProcess != nullptr && currentProcess->getType() == MODE_BREW) {
         static_cast<BrewProcess *>(currentProcess.get())->release();
     }
+}
+
+bool Controller::canSkipBrewPhase() const {
+    std::lock_guard<std::recursive_mutex> guard(processMutex);
+    if (currentProcess != nullptr && currentProcess->getType() == MODE_BREW) {
+        return static_cast<BrewProcess *>(currentProcess.get())->canSkipPhase();
+    }
+    return false;
+}
+
+void Controller::skipBrewPhase() {
+    {
+        std::lock_guard<std::recursive_mutex> guard(processMutex);
+        if (currentProcess != nullptr && currentProcess->getType() == MODE_BREW) {
+            static_cast<BrewProcess *>(currentProcess.get())->skipToNextPhase();
+        }
+    }
+    updateLastAction();
 }
 
 void Controller::onVolumetricDelete() {
