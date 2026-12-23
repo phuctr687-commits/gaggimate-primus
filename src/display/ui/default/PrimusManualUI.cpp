@@ -367,7 +367,7 @@ void PrimusManualUI::open(Controller *controller) {
     g_overlay = lv_obj_create(lv_layer_top());
     lv_obj_set_size(g_overlay, 480, 480);
     lv_obj_center(g_overlay);
-    lv_obj_set_style_radius(g_overlay, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_radius(g_overlay, 0, LV_PART_MAIN);
     lv_obj_set_style_bg_color(g_overlay, lv_color_hex(0x0b0d10), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(g_overlay, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(g_overlay, 0, LV_PART_MAIN);
@@ -416,9 +416,11 @@ void PrimusManualUI::open(Controller *controller) {
     lv_label_set_text(g_metaLbl, "92 C  |  0.0 s");
 
     g_realValLbl = lv_label_create(g_overlay);
+    lv_obj_set_width(g_realValLbl, 96);
+    lv_obj_set_style_text_align(g_realValLbl, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
     lv_obj_set_style_text_font(g_realValLbl, &lv_font_montserrat_34, LV_PART_MAIN);
     lv_obj_set_style_text_color(g_realValLbl, lv_color_hex(0xffffff), LV_PART_MAIN);
-    lv_obj_align(g_realValLbl, LV_ALIGN_CENTER, -78, -90);
+    lv_obj_align(g_realValLbl, LV_ALIGN_CENTER, -94, -90);
     lv_label_set_text(g_realValLbl, "0.0");
 
     g_realUnitLbl = lv_label_create(g_overlay);
