@@ -222,20 +222,9 @@ void registerRoutes(AsyncWebServer &server, Controller *controller) {
             "a.btn.sec{background:#2a2a2a;border:1px solid #444;color:#ddd}</style>"
             "<h2>Primus Diagnostics (";
         html += client->getModelName();
-        html += ")</h2><p style='color:#999;font-size:13px'>All settings (paddle, reaction time, pump & thermal PID) live in Machine Settings. This page shows live hardware diagnostics.</p>"
+        html += ")</h2><p style='color:#999;font-size:13px'>All settings (paddle, reaction time, pump, thermal PID &amp; feedforward) live in Machine Settings. This page shows live read-only hardware diagnostics.</p>"
                 "<div class=box id=diag>Loading...</div>"
-                "<a class=btn href=/api/primus/last-shot.csv>Download Last Shot Pump Duty (CSV)</a>"
-                "<div class=box><div style='font-weight:600;margin-bottom:8px'>Flow Feedforward: u_ff = a0 + a1·Q + a2·P + a3·Q·P</div>"
-                "<div style='color:#999;font-size:12px;margin-bottom:10px'>All zeros = disabled (falls back to pure PID). Saved to LittleFS immediately.</div>"
-                "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"
-                "<label style='font-size:12px;color:#aaa'>a0 (Base %)<input id=ff_a0 type=number step=0.01 style='width:100%;box-sizing:border-box;margin-top:4px;padding:6px;background:#111;color:#fff;border:1px solid #444;border-radius:6px'></label>"
-                "<label style='font-size:12px;color:#aaa'>a1 (Flow Q)<input id=ff_a1 type=number step=0.01 style='width:100%;box-sizing:border-box;margin-top:4px;padding:6px;background:#111;color:#fff;border:1px solid #444;border-radius:6px'></label>"
-                "<label style='font-size:12px;color:#aaa'>a2 (Pressure P)<input id=ff_a2 type=number step=0.01 style='width:100%;box-sizing:border-box;margin-top:4px;padding:6px;background:#111;color:#fff;border:1px solid #444;border-radius:6px'></label>"
-                "<label style='font-size:12px;color:#aaa'>a3 (Cross Q·P)<input id=ff_a3 type=number step=0.001 style='width:100%;box-sizing:border-box;margin-top:4px;padding:6px;background:#111;color:#fff;border:1px solid #444;border-radius:6px'></label>"
-                "</div><div style='display:flex;gap:8px;margin-top:10px'>"
-                "<button onclick=saveFf() style='flex:1;padding:9px;border:0;border-radius:8px;background:#2e9e5b;color:#fff;font-weight:600;cursor:pointer'>Save Feedforward</button>"
-                "<button onclick=clearFf() style='padding:9px 12px;border:1px solid #444;border-radius:8px;background:#2a2a2a;color:#ddd;font-size:12px;cursor:pointer'>Reset to 0</button>"
-                "</div><div id=ffSt style='font-size:12px;color:#9ee0e0;margin-top:6px'></div></div>";
+                "<a class=btn href=/api/primus/last-shot.csv>Download Last Shot Pump Duty (CSV)</a>";
         html += "<div class=box><b>NVS Read-Only Status (Factory 20KB Partition)</b>";
         {
             nvs_stats_t st{};
@@ -322,15 +311,7 @@ void registerRoutes(AsyncWebServer &server, Controller *controller) {
                 "row('Pressure ADC',d.presAdc+' (min '+d.presMinAdc+', raw '+Number(d.presRawBar).toFixed(2)+' bar)')+"
                 "row('Paddle ADC',d.padAdc+' ('+d.padMin+'..'+d.padMax+')')+"
                 "row('Fault / Mask',d.fault+' / 0x'+d.faultMask.toString(16).toUpperCase().padStart(4,'0'));"
-                "}catch(e){}}poll();setInterval(poll,500);"
-                "async function loadFf(){try{const d=await(await fetch('/api/primus/flow-ff')).json();"
-                "ff_a0.value=d.a0;ff_a1.value=d.a1;ff_a2.value=d.a2;ff_a3.value=d.a3;"
-                "ffSt.textContent=d.enabled?'Status: Feedforward active':'Status: Disabled (all 0 -> pure PID)';}catch(e){}}"
-                "async function saveFf(){const p=new URLSearchParams({a0:ff_a0.value||0,a1:ff_a1.value||0,a2:ff_a2.value||0,a3:ff_a3.value||0});"
-                "const d=await(await fetch('/api/primus/flow-ff?'+p,{method:'POST'})).json();"
-                "ffSt.textContent=d.enabled?'Saved & active':'Reset to 0 (pure PID)';}"
-                "function clearFf(){ff_a0.value=0;ff_a1.value=0;ff_a2.value=0;ff_a3.value=0;saveFf();}"
-                "loadFf();</script>";
+                "}catch(e){}}poll();setInterval(poll,500);</script>";
         request->send(200, "text/html; charset=utf-8", html);
     });
 
