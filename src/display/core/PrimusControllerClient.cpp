@@ -2048,7 +2048,8 @@ void PrimusControllerClient::sendTxPacket() {
         tx[21] = '0';
     }
 
-    if (!effectivePumpOn) {
+    const bool kd360xHotWaterPump = !is360s && effectiveHotWater;
+    if (!effectivePumpOn && !kd360xHotWaterPump) {
         tx[22] = 0;
         tx[23] = 0;
         tx[24] = 0;
@@ -2056,7 +2057,7 @@ void PrimusControllerClient::sendTxPacket() {
         _lastPumpDuty = 0;
         resetPumpPid(); // Truly reset PID integrator on any safety lockout (tank empty / link lost)
     } else if (fillActivelyPumping) {
-        // Stock KD360S: 50% soft-start for first 1.5s (fillTimer > 1140), then 100%
+        // Stock KD360S/KD360X: 50% soft-start for first 1.5s (fillTimer > 1140), then 100%
         const uint8_t fillDuty = (_boilerFillActiveMs < 1500u) ? 50 : 100;
         tx[22] = 3;
         tx[23] = 0xC0; // 4800 (0x12C0) u16_le pump period required by power board
@@ -2064,11 +2065,20 @@ void PrimusControllerClient::sendTxPacket() {
         _lastPumpDuty = fillDuty;
         tx[33] = fillDuty;
         resetPumpPid();
+    } else if (kd360xHotWaterPump) {
+        // Stock KD360X (gear pump): hot water uses main pump (TX[22]=2, TX[23..24]=4800, TX[33]=0xAA/170)
+        tx[22] = 2;
+        tx[23] = 0xC0;
+        tx[24] = 0x12;
+        _lastPumpDuty = 170;
+        tx[33] = 170;
+        resetPumpPid();
     } else {
         const bool isFlowLoop = (_manualMode == ManualControlMode::Flow ||
                                  _manualMode == ManualControlMode::ConstFlow ||
                                  (_manualMode == ManualControlMode::Off && _pumpMode == PumpControlMode::Flow));
-        tx[22] = isFlowLoop ? 3 : 2;
+        // Stock KD360X always uses TX[22]=3 (0..100% scale) for normal brewing; KD360S uses 2 (pressure) / 3 (flow)
+        tx[22] = (!is360s || isFlowLoop) ? 3 : 2;
         tx[23] = 0xC0; // 4800 (0x12C0) u16_le pump period required by power board
         tx[24] = 0x12;
         _lastPumpDuty = computePumpDuty(now);
@@ -2076,14 +2086,15 @@ void PrimusControllerClient::sendTxPacket() {
     }
 
     // Independent steam thermoblock pulse pump timing:
-    // tx[27..28] = u16_le ON ms (70ms for 50Hz 3C/DE/RU, 90ms for 60Hz KR; 4800ms for continuous hot water)
-    // tx[29..30] = u16_le OFF ms (900..300ms for steam levels 1..7, 0 for continuous hot water)
+    // tx[27..28] = u16_le ON ms (70ms for 50Hz 3C/DE/RU, 90ms for 60Hz KR; 4800ms for KD360S continuous hot water)
+    // tx[29..30] = u16_le OFF ms (900..300ms for steam levels 1..7, 0 for KD360S continuous hot water)
+    // KD360X hot water is driven by the main gear pump above, so its aux pump stays OFF unless steaming.
     uint16_t auxOnMs = 0;
     uint16_t auxOffMs = 0;
     if (steamActive) {
         auxOnMs = getSteamPulseOnMs();
         auxOffMs = getSteamPulseOffMs();
-    } else if (effectiveHotWater) {
+    } else if (effectiveHotWater && is360s) {
         auxOnMs = 4800;
         auxOffMs = 0;
     }
