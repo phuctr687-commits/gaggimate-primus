@@ -563,7 +563,7 @@ void PrimusControllerClient::dispatchPendingCallbacks() {
     if (batch.sensor.pending) {
         if (_sensorCb) {
             _sensorCb(batch.sensor.boilerC, batch.sensor.steamC, batch.sensor.pressureBar,
-                      batch.sensor.flowMlS, batch.sensor.flowMlS, batch.sensor.puckResistance,
+                      batch.sensor.puckFlowMlS, batch.sensor.flowMlS, batch.sensor.puckResistance,
                       batch.sensor.pumpDutyPct, batch.sensor.heaterPowerPct, batch.sensor.shotWaterMl);
         }
         if (_tankLevelCb) {
@@ -1133,10 +1133,45 @@ void PrimusControllerClient::handleRxPacket(const uint8_t *pkt) {
     updateBoilerFillState(now);
     emitSystemReady();
 
+    // Estimate puck flow via compliance mass-balance (matching upstream NayrodPID equation):
+    //   Q_puck = clamp(Q_pump - (C0 / max(0.5, P)) * dP/dt, 0, 20)
+    // C0 = 0.85 mL fitted for Primus small-headspace group; active only while brew solenoid is open
+    // so 3-way solenoid depressurization into the drip tray never causes a false puck-flow spike.
+    if (_brewValveOpen) {
+        if (_puckFlowLastMs == 0 || now <= _puckFlowLastMs || (now - _puckFlowLastMs) > 1000u) {
+            _puckPrevPressBar = _pressureBar;
+            _puckPressRateBarS = 0.0f;
+            _puckFlowMlS = _flowMlS;
+            _puckFlowLastMs = now;
+        } else {
+            const float dtS = static_cast<float>(now - _puckFlowLastMs) / 1000.0f;
+            if (dtS >= 0.04f) {
+                const float rawDpDt = std::clamp((_pressureBar - _puckPrevPressBar) / dtS, -15.0f, 15.0f);
+                const float alphaDp = dtS / (0.25f + dtS);
+                _puckPressRateBarS += alphaDp * (rawDpDt - _puckPressRateBarS);
+                _puckPrevPressBar = _pressureBar;
+                _puckFlowLastMs = now;
+
+                const float cEff = 0.85f / std::max(0.5f, _pressureBar);
+                const float rawPuckFlow = std::clamp(_flowMlS - cEff * _puckPressRateBarS, 0.0f, 20.0f);
+                const float alphaQ = dtS / (0.35f + dtS);
+                _puckFlowMlS += alphaQ * (rawPuckFlow - _puckFlowMlS);
+                if (_puckFlowMlS < 0.02f && _flowMlS < 0.02f && std::fabs(_puckPressRateBarS) < 0.1f) {
+                    _puckFlowMlS = 0.0f;
+                }
+            }
+        }
+    } else {
+        _puckFlowMlS = 0.0f;
+        _puckPressRateBarS = 0.0f;
+        _puckPrevPressBar = _pressureBar;
+        _puckFlowLastMs = 0;
+    }
+
     // Compute smoothed puck resistance (s*sqrt(bar)/mL), matching upstream GaggiMate convention
-    // Guard against division by zero / pre-saturation spikes with pressure > 0.8 bar and flow > 0.15 ml/s
-    if (_brewValveOpen && _pressureBar > 0.8f && _flowMlS > 0.15f) {
-        const float rawRes = std::min(25.0f, std::sqrt(_pressureBar) / _flowMlS);
+    // Guard against division by zero / pre-saturation spikes with pressure > 0.8 bar and puck flow > 0.15 ml/s
+    if (_brewValveOpen && _pressureBar > 0.8f && _puckFlowMlS > 0.15f) {
+        const float rawRes = std::min(25.0f, std::sqrt(_pressureBar) / _puckFlowMlS);
         _puckResistance = (_puckResistance <= 0.01f) ? rawRes : (0.75f * _puckResistance + 0.25f * rawRes);
     } else if (!_brewValveOpen || _pressureBar <= 0.5f) {
         _puckResistance = 0.0f;
@@ -1149,6 +1184,7 @@ void PrimusControllerClient::handleRxPacket(const uint8_t *pkt) {
     _pendingCb.sensor.steamC = static_cast<float>(_steamTempC);
     _pendingCb.sensor.pressureBar = _pressureBar;
     _pendingCb.sensor.flowMlS = _flowMlS;
+    _pendingCb.sensor.puckFlowMlS = _puckFlowMlS;
     _pendingCb.sensor.puckResistance = _puckResistance;
     _pendingCb.sensor.pumpDutyPct = static_cast<float>(_lastPumpDuty);
     _pendingCb.sensor.heaterPowerPct = (_brewBoilerActive && _boilerFilled && !(_pbFaultMask & 0x0003u)) ? 100.0f : 0.0f;

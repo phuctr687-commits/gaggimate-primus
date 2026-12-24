@@ -802,6 +802,7 @@ class PrimusControllerClient {
         float steamC = 0.0f;
         float pressureBar = 0.0f;
         float flowMlS = 0.0f;
+        float puckFlowMlS = 0.0f;
         float puckResistance = 0.0f;
         float pumpDutyPct = 0.0f;
         float heaterPowerPct = 0.0f;
@@ -843,6 +844,10 @@ class PrimusControllerClient {
         }
     };
 
+    float _puckFlowMlS = 0.0f;
+    float _puckPrevPressBar = 0.0f;
+    float _puckPressRateBarS = 0.0f;
+    uint32_t _puckFlowLastMs = 0;
     float _puckResistance = 0.0f;
     PendingCallbacks _pendingCb{};
     mutable std::recursive_mutex _stateMutex;
