@@ -759,6 +759,9 @@ class PrimusControllerClient {
     uint16_t _steamPulseOnMs = 70; // 70ms for 50Hz regions (3C/DE/RU), 90ms for KR 60Hz (from NVS MachineInfo/GlobalRegion)
     bool _steamDispensing = false;
     uint32_t _steamStartedAt = 0;
+    bool _prevSteamActive = false;
+    bool _kd360xSteamPostRecovery = false;
+    uint32_t _kd360xSteamActiveSinceMs = 0;
     bool _waterFlowLimit = true;
     uint16_t _manualBrewMaxSec = 180; // 0 = unlimited (3600s), default 180s
     bool _manualPreinfusionActive = false;

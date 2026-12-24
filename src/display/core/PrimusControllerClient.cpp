@@ -1951,7 +1951,8 @@ void PrimusControllerClient::sendTxPacket() {
     // - Brew-time steam power yield: pause steam heater above 100C while brewing so AC power prioritizes brew stability
     // - Steam dispensing direct full power: steam heater ON full power while steaming
     // - Hard safety caps preserved on all 3 channels: boiler <102C, group <105C, steam <STEAM_MAX_SAFE_C, NTC <213C
-    const uint32_t pwmPhasePct = ((now % 7000u) * 100u) / 7000u; // 0..99% within stock 7s SSR window
+    const uint32_t pwmPhaseMs = now % 7000u;                    // 0..6999 ms within stock 7s SSR window
+    const uint32_t pwmPhasePct = (pwmPhaseMs * 100u) / 7000u;   // 0..99%
     const float boilerT = static_cast<float>(_boilerTempC);
     const float groupT = static_cast<float>(_groupTempC);
     const float steamT = static_cast<float>(_steamTempC);
@@ -1959,11 +1960,31 @@ void PrimusControllerClient::sendTxPacket() {
     bool boilerHeaterOn = false;
     if (boilerHeaterAllowed && _boilerTempC < 102 && _boilerTempC < 213) {
         if (brewActive) {
-            // Stock0..4: bypass slow PID window during brew to prevent temp droop
-            const bool allowEq = (_flowMlS > 0.2f && _thermalPid.boilerFf > 0.0f);
-            boilerHeaterOn = allowEq ? (boilerT <= boilerTargetComp) : (boilerT < boilerTargetComp);
+            if (!is360s && _thermalPid.boilerFf <= 0.0f) {
+                // Stock KD360X flow-stepped brew feedforward in 7000ms SSR window:
+                // <target-2C: 100%; <=target+1C: 10% (<1.5), 20% (<2.0), 60% (<4.0), 80% (<6.0), 100% (>=6.0 ml/s)
+                if (boilerT < (boilerTargetComp - 2.0f)) {
+                    boilerHeaterOn = true;
+                } else if (boilerT <= (boilerTargetComp + 1.0f)) {
+                    if (_flowMlS < 1.5f) {
+                        boilerHeaterOn = (pwmPhaseMs < 700u);
+                    } else if (_flowMlS < 2.0f) {
+                        boilerHeaterOn = (pwmPhaseMs < 1400u);
+                    } else if (_flowMlS < 4.0f) {
+                        boilerHeaterOn = (pwmPhaseMs < 4200u);
+                    } else if (_flowMlS < 6.0f) {
+                        boilerHeaterOn = (pwmPhaseMs < 5600u);
+                    } else {
+                        boilerHeaterOn = true;
+                    }
+                }
+            } else {
+                // Stock KD360S (or user-configured boilerFf): bypass slow PID window during brew to prevent temp droop
+                const bool allowEq = (_flowMlS > 0.2f && _thermalPid.boilerFf > 0.0f);
+                boilerHeaterOn = allowEq ? (boilerT <= boilerTargetComp) : (boilerT < boilerTargetComp);
+            }
         } else if (boilerT < (boilerTargetComp - 3.0f)) {
-            // Stock4: full-power rapid preheat when >3C below setpoint
+            // Stock: full-power rapid preheat when >3C below setpoint
             boilerHeaterOn = true;
         } else if (boilerT < boilerTargetComp) {
             boilerHeaterOn = (tx[11] > 0 && pwmPhasePct < tx[11]);
@@ -1980,23 +2001,68 @@ void PrimusControllerClient::sendTxPacket() {
         }
     }
 
+    if (!is360s) {
+        if (steamActive && !_prevSteamActive) {
+            _kd360xSteamActiveSinceMs = now;
+            _kd360xSteamPostRecovery = false;
+        } else if (!steamActive && _prevSteamActive) {
+            _kd360xSteamActiveSinceMs = 0;
+            _kd360xSteamPostRecovery = (steamT < 175.0f);
+        } else if (inStandby || !steamHeaterAllowed) {
+            _kd360xSteamActiveSinceMs = 0;
+            _kd360xSteamPostRecovery = false;
+        }
+    }
+    _prevSteamActive = steamActive;
+
     bool steamHeaterOn = false;
     if (steamHeaterAllowed && steamT < STEAM_MAX_SAFE_C && _steamTempC < 213) {
-        // Stock KD360S5..c:
-        // - Hot water or steam dispensing: direct full power (< target; capped at 190C during simultaneous brew+steam)
-        // - Brewing and not steaming: yield AC wattage above 100C for ALL flow rates (supports high-flow Rao Allonge)
-        // - Idle preheat: full ON below 0.9 * target, 7s SSR PID above 0.9 * target
-        if (effectiveHotWater) {
-            steamHeaterOn = (steamT < effSteamTarget);
-        } else if (steamActive) {
-            const float steamCap = brewActive ? std::min(effSteamTarget, 190.0f) : effSteamTarget;
-            steamHeaterOn = (steamT < steamCap);
-        } else if (brewActive && _steamTempC > 100) {
-            steamHeaterOn = false;
-        } else if (steamT < (effSteamTarget * 0.9f)) {
-            steamHeaterOn = true;
-        } else if (steamT < effSteamTarget) {
-            steamHeaterOn = (tx[13] > 0 && pwmPhasePct < tx[13]);
+        if (!is360s) {
+            // Stock KD360X steam thermoblock control:
+            // - Active steaming: full ON < target; after 36s continuous steaming at >=190C, 1s pulse throttle
+            // - Post-steam recovery (<175C): gentle 20% (1400/7000ms) warm-up until 175C to prevent dry overshoot
+            // - Brewing without steam: yield AC wattage above 100C
+            // - Idle preheat: full ON below 0.6 * target, 7s SSR PID above 0.6 * target
+            if (steamActive) {
+                const float steamCap = brewActive ? std::min(effSteamTarget, 190.0f) : effSteamTarget;
+                const bool longSteam = (_kd360xSteamActiveSinceMs > 0) && ((now - _kd360xSteamActiveSinceMs) >= 36000u);
+                if (steamT >= steamCap) {
+                    steamHeaterOn = false;
+                } else if (longSteam && steamT >= 190.0f) {
+                    steamHeaterOn = (((now - _kd360xSteamActiveSinceMs) / 1000u) % 2u) == 0u;
+                } else {
+                    steamHeaterOn = true;
+                }
+            } else if (brewActive && _steamTempC > 100) {
+                steamHeaterOn = false;
+            } else if (_kd360xSteamPostRecovery) {
+                if (steamT < 175.0f) {
+                    steamHeaterOn = (pwmPhaseMs < 1400u);
+                } else {
+                    _kd360xSteamPostRecovery = false;
+                }
+            } else if (steamT < (effSteamTarget * 0.6f)) {
+                steamHeaterOn = true;
+            } else if (steamT < effSteamTarget) {
+                steamHeaterOn = (tx[13] > 0 && pwmPhasePct < tx[13]);
+            }
+        } else {
+            // Stock KD360S steam/hot-water thermoblock control:
+            // - Hot water or steam dispensing: direct full power (< target; capped at 190C during simultaneous brew+steam)
+            // - Brewing and not steaming: yield AC wattage above 100C for ALL flow rates (supports high-flow Rao Allonge)
+            // - Idle preheat: full ON below 0.9 * target, 7s SSR PID above 0.9 * target
+            if (effectiveHotWater) {
+                steamHeaterOn = (steamT < effSteamTarget);
+            } else if (steamActive) {
+                const float steamCap = brewActive ? std::min(effSteamTarget, 190.0f) : effSteamTarget;
+                steamHeaterOn = (steamT < steamCap);
+            } else if (brewActive && _steamTempC > 100) {
+                steamHeaterOn = false;
+            } else if (steamT < (effSteamTarget * 0.9f)) {
+                steamHeaterOn = true;
+            } else if (steamT < effSteamTarget) {
+                steamHeaterOn = (tx[13] > 0 && pwmPhasePct < tx[13]);
+            }
         }
     }
 
