@@ -212,6 +212,29 @@ $$u_{\text{ff}}(Q, P) = a_0 + a_1 Q + a_2 P + a_3 Q P$$
 
 ---
 
+## 🌍 添加其他地区语言（网页端与机内屏幕）
+
+### 1. 网页端（WebUI）
+嵌入式网页端基于 [Lingui](https://lingui.dev/)，目前已内置 8 种语言（`en`、`de`、`it`、`fr`、`es`、`pt`、`ja`、`zh`）。如需新增其他语言（如韩语 `ko`、俄语 `ru` 等）：
+
+1. 在 `web/src/i18n.js` 的 `LOCALES` 列表中注册新的语言代码（并同步添加到 `web/` 下的 Lingui 配置文件中）。
+2. 将 `web/src/locales/en/messages.po` 复制到 `web/src/locales/<语言代码>/messages.po`，翻译其中的 `msgstr` 条目（或在 `web/` 目录执行 `npm run i18n:extract` 同步词条）。
+3. 重新打包网页资源并编译固件：
+   ```bash
+   ./scripts/build_webui.sh && pio run -e primus
+   ```
+
+### 2. 机内 480×480 圆屏界面（LVGL）
+公开版默认仅使用 LVGL 内置英文 Montserrat 字体（固件约 `3.8 MB`）。如需在机内屏幕显示中文、日文、韩文、西里尔文或带重音符号的拉丁字符：
+
+1. **生成精简子集字库：** 使用 [`lv_font_conv`](https://github.com/lvgl/lv_font_conv)（或在线 [LVGL Font Converter](https://lvgl.io/tools/fontconverter)）生成 **2–4 bpp** 的 LVGL C 字库，**仅包含实际用到的界面字符与常用曲线名字符**；将生成的 `.c` 字库放到 `src/display/ui/default/eez/fonts/`，并在 `src/display/ui/default/eez/fonts.h` 中用 `LV_FONT_DECLARE(...)` 声明。
+2. **绑定字体并翻译文本：** 为对应 LVGL 标签（或默认主题字体）设置自定义字库，并翻译 `src/display/ui/default/` 下的文案（`DefaultUI.cpp`、`PrimusSettingsUI.cpp`、`PrimusManualUI.cpp`、`PrimusOverlayUI.cpp`）。
+3. **注意 `4.50 MB` 原厂 OTA 分区上限：** 完整全量中日韩字库很容易撑爆原厂 `4.50 MB`（`4,718,592` 字节）OTA 槽位，务必裁剪字库子集，并在刷机前确认 `.pio/build/primus/firmware.bin` 体积小于 `4.50 MB`。
+
+> **地区电网频率说明：** 蒸汽脉冲时间已自动读取原厂 NVS 中的 `MachineInfo/GlobalRegion`（50 Hz 地区 `3C/DE/RU` 为 `70 ms`，60 Hz 韩国 `KR` 为 `90 ms`），硬件控制层无需按地区手动修改。
+
+---
+
 ## ⚠️ 已知局限性
 
 - **机内屏幕仅支持英文（无中文字库）：** 为控制 Flash 占用并与上游保持低冲突，480×480 圆屏界面仅使用 LVGL 内置英文 Montserrat 字体，**不包含中文字库**（网页端沿用上游 GaggiMate 的语言支持）。

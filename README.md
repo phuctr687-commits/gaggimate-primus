@@ -215,6 +215,29 @@ $$u_{\text{ff}}(Q, P) = a_0 + a_1 Q + a_2 P + a_3 Q P$$
 
 ---
 
+## 🌍 Adding Other Languages (WebUI & On-Screen UI)
+
+### 1. WebUI (Browser Interface)
+The embedded WebUI uses [Lingui](https://lingui.dev/) and already ships with 8 languages (`en`, `de`, `it`, `fr`, `es`, `pt`, `ja`, `zh`). To add another language (for example `ko` or `ru`):
+
+1. Add the locale entry to `LOCALES` in `web/src/i18n.js` (and `locales` in the Lingui config under `web/`).
+2. Copy `web/src/locales/en/messages.po` to `web/src/locales/<locale>/messages.po` and translate the `msgstr` strings (or run `cd web && npm run i18n:extract` to sync keys).
+3. Rebuild the WebUI bundle and firmware:
+   ```bash
+   ./scripts/build_webui.sh && pio run -e primus
+   ```
+
+### 2. On-Screen 480×480 Display UI (LVGL)
+The default build uses LVGL's built-in English Montserrat fonts only (~`3.8 MB` binary). If you want Chinese, Japanese, Korean, Cyrillic, or accented Latin characters on the round screen:
+
+1. **Generate a subset LVGL font:** Use [`lv_font_conv`](https://github.com/lvgl/lv_font_conv) (or the online [LVGL Font Converter](https://lvgl.io/tools/fontconverter)) with **2–4 bpp** and include **only** the glyphs actually needed for UI labels and profile names. Place the generated `.c` font file under `src/display/ui/default/eez/fonts/` and declare it with `LV_FONT_DECLARE(...)` in `src/display/ui/default/eez/fonts.h`.
+2. **Apply the font & translate labels:** Set the custom font on the relevant LVGL labels (or LVGL theme default font) and translate the strings in `src/display/ui/default/` (`DefaultUI.cpp`, `PrimusSettingsUI.cpp`, `PrimusManualUI.cpp`, `PrimusOverlayUI.cpp`).
+3. **Check the `4.50 MB` stock OTA limit:** Full CJK fonts can exceed the `4.50 MB` (`4,718,592` bytes) stock OTA slot — always subset your font and verify `.pio/build/primus/firmware.bin` stays below `4.50 MB` before flashing.
+
+> **Regional AC Frequency Note:** Steam pulse timing is already auto-detected from factory NVS `MachineInfo/GlobalRegion` (`70 ms` for 50 Hz `3C/DE/RU` units, `90 ms` for 60 Hz `KR` units) — no manual regional change is required for hardware control.
+
+---
+
 ## ⚠️ Known Limitations
 
 - **English-Only On-Screen UI (No CJK/Chinese Fonts):** To keep Flash usage lean and minimize upstream merge conflicts, the 480×480 round-screen UI uses LVGL's built-in English Montserrat fonts only — Chinese / CJK glyphs are **not** bundled on the display (the browser WebUI follows upstream GaggiMate's language support).
