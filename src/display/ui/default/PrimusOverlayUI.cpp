@@ -199,7 +199,7 @@ void updateAlerts(Controller *controller, int mode) {
                 break;
             case FaultCode::BoilerFillFailed:
                 fTitle = LV_SYMBOL_WARNING "  Boiler Fill Timeout";
-                fBody = "Not full after 30s; heater locked.\nCheck tank, waterline & level probe.";
+                fBody = "Not full before timeout; heater locked.\nCheck tank, waterline & level probe.";
                 break;
             case FaultCode::LinkLost:
                 fTitle = LV_SYMBOL_WARNING "  Power Board Link Lost";

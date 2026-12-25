@@ -784,12 +784,13 @@ void PrimusControllerClient::updateBoilerFillState(uint32_t now) {
         _boilerCheckWindowStartMs = now;
     }
 
+    const bool is360s = (_primusModel == PrimusModel::KD360S);
     static constexpr uint16_t BOILER_FULL_ADC = 2500;          // Stockc: > 2499
     static constexpr uint32_t STARTUP_CHECK_WINDOW_MS = 30000; // Stock4: startupCounter <= 29
     static constexpr uint32_t LOW_CONFIRM_MS = 5000;           // Stockf: 10 x 500ms = 5s
     static constexpr uint32_t FULL_CONFIRM_MS = 2000;          // Stock8: 4 x 500ms = 2s
-    static constexpr uint16_t FILL_MAX_PULSES = 350;           // Stock8..64ac: 350 shifted pulses (~341.5ml)
-    static constexpr uint32_t FILL_MAX_TIME_MS = 30000;        // Stock8: 1200 / 20 x 500ms = 30s
+    const uint16_t fillMaxPulses = is360s ? 350u : 650u;       // KD360S: 350 (~341.5ml), KD360X: 650 (~634.1ml)
+    const uint32_t fillMaxTimeMs = is360s ? 30000u : 90000u;   // KD360S: 30s (1200/20*0.5s), KD360X: 90s (3600/20*0.5s)
 
     if (!_boilerFilling) {
         if (_waterLevelAdc >= BOILER_FULL_ADC) {
@@ -887,21 +888,21 @@ void PrimusControllerClient::updateBoilerFillState(uint32_t now) {
 
     const uint32_t totalPulses = _boilerFillAccumPulses + curSegmentPulses;
     const float filledMl = static_cast<float>(totalPulses) * (2000.0f / 2050.0f);
-    if (totalPulses >= FILL_MAX_PULSES) { // Stockc: 350 shifted pulses (~341.5ml)
+    if (totalPulses >= fillMaxPulses) { // KD360S: 350 shifted pulses (~341.5ml), KD360X: 650 (~634.1ml)
         _boilerFilling = false;
         _boilerFillPaused = false;
         _boilerFilled = true;
         _coldBootFillCheckDone = true;
         ESP_LOGI("PrimusClient", "Boiler fill volume reached (pulses=%lu, vol=%.1fml, elapsed=%lums)",
                  static_cast<unsigned long>(totalPulses), filledMl, static_cast<unsigned long>(_boilerFillActiveMs));
-    } else if (_boilerFillActiveMs >= FILL_MAX_TIME_MS) {
-        // 30s active fill elapsed without reaching full sensor or 341.5ml -> keep heater LOCKED OFF!
+    } else if (_boilerFillActiveMs >= fillMaxTimeMs) {
+        // Active fill elapsed without reaching full sensor or max volume -> keep heater LOCKED OFF!
         _boilerFilling = false;
         _boilerFillPaused = false;
         _boilerFilled = false;
         _boilerFillFailed = true;
-        ESP_LOGE("PrimusClient", "Boiler fill TIMEOUT (30s, pulses=%lu, vol=%.1fml) - heater LOCKED OFF!",
-                 static_cast<unsigned long>(totalPulses), filledMl);
+        ESP_LOGE("PrimusClient", "Boiler fill TIMEOUT (%lus, pulses=%lu, vol=%.1fml) - heater LOCKED OFF!",
+                 static_cast<unsigned long>(fillMaxTimeMs / 1000u), static_cast<unsigned long>(totalPulses), filledMl);
     }
 }
 
