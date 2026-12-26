@@ -1,6 +1,6 @@
 # GaggiMate for WPM Primus (KD360X / KD360S)
 
-**Language:** English | [简体中文](README.zh-CN.md) | [Screen Localization Guide (Add Chinese / Custom Language)](CHINESE_UI_GUIDE.md)
+**Language:** English | [简体中文](README.zh-CN.md) | [Screen Localization Guide](SCREEN_LOCALIZATION.md)
 
 > [!IMPORTANT]
 > **PLEASE READ THIS ENTIRE GUIDE AND THE SAFETY DISCLAIMER CAREFULLY BEFORE BUILDING OR FLASHING THIS FIRMWARE.**
