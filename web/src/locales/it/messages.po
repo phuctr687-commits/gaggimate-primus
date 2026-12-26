@@ -156,9 +156,53 @@ msgstr "<0>Erogazione:</0> le ricette con GbS attivo riportano qui ogni macinatu
 msgid "<0>Pairing:</0> GaggiMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see GaggiMate."
 msgstr "<0>Abbinamento:</0> GaggiMate si presenta al macinacaffè come una macchina Xenia. In Settings → Connectivity → Machine To Machine, attiva Enable Xenia, poi inserisci l'indirizzo qui sopra in Configuration. Il rilevamento automatico non vede GaggiMate."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "1 min"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "1 year ago"
 msgstr "1 anno fa"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "10 min"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "100 shots (Default)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "15 min"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "2 min"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "200 shots"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "3 min (Default)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "30 min (Default)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "5 min"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "50 shots"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "60 min"
+msgstr ""
 
 #: src/app/appSettings.js
 msgid "A brew started on the machine."
@@ -180,6 +224,22 @@ msgstr "Alcuni profili sono preinstallati per iniziare subito, da una classica e
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "Un dato valore alfa agisce più rapidamente nel tempo a 80 SPS perché viene applicato più spesso. Regola i due valori alfa in modo indipendente per la frequenza di campionamento installata. Cambiare la frequenza di campionamento reimposta entrambi i valori a 0.80 a 10 SPS o 0.40 a 80 SPS come punti di partenza sensati."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a0 Offset"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a1 Flow Q"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a2 Pressure P"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a3 Cross Q·P"
+msgstr ""
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Access Point Password"
 msgstr "Password dell'access point"
@@ -196,6 +256,14 @@ msgstr "Attiva questa opzione se la tua macchina da caffè ha pulsanti momentane
 msgctxt "selected menu item"
 msgid "Active"
 msgstr "Attivo"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Active Model: KD360S (Dual Vibratory Pump · Steam 190°C)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Active Model: KD360X (Gear Pump · Steam 200°C)"
+msgstr ""
 
 #: src/pages/Home/cards/ActionCard.jsx
 msgid "Active warnings"
@@ -283,6 +351,10 @@ msgstr "Avanzata"
 msgid "Advanced hardware settings"
 msgstr "Impostazioni hardware avanzate"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Advanced Pump PID & Loop Timing (Override Stock Defaults)"
+msgstr ""
+
 #: src/pages/SetupWizard/index.jsx
 msgid "After the restart, reconnect to your Wi-Fi network and open Settings → Machine to configure your machine before use."
 msgstr "Dopo il riavvio, riconnettiti alla tua rete Wi-Fi e apri Impostazioni → Macchina per configurare la macchina prima dell'uso."
@@ -318,6 +390,10 @@ msgstr "ALL"
 msgctxt "shot source: all sources"
 msgid "ALL"
 msgstr "ALL"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "All 0 by default (disabled / pure PID). Click Save Settings at bottom to apply."
+msgstr ""
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "All available metrics are visible."
@@ -412,6 +488,10 @@ msgstr "Regolazione automatica"
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "Auto Range"
 msgstr "Intervallo automatico"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Auto Sleep"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Auto Wakeup Schedule"
@@ -631,6 +711,22 @@ msgstr "Bluetooth, {rssi}dB (Andata e ritorno: {lat} ms, Ritrasmissioni: {rtx})"
 msgid "Boiler at {temperature} °C"
 msgstr "Caldaia a {temperature} °C"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Flow FF"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Kd"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Ki"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Kp"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Boiler Refill Plugin"
 msgstr "Plugin di riempimento caldaia"
@@ -704,6 +800,10 @@ msgstr "Erogato a tempo"
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Brewed by Weight"
 msgstr "Erogato a peso"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Brewing"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Brewing Filter Alpha"
@@ -807,6 +907,10 @@ msgstr "L'acquisizione del canvas non è supportata in questo browser."
 msgid "Canvas export is not supported in this environment."
 msgstr "L'esportazione del canvas non è supportata in questo ambiente."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Caps peak pump flow to reduce puck disturbance during flow transitions"
+msgstr ""
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Caution: pressurized hot water"
 msgstr "Attenzione: acqua calda in pressione"
@@ -841,6 +945,14 @@ msgstr "Scegli quale sorgente preferire quando sono disponibili sia la bilancia 
 msgid "Cleaning & Maintenance"
 msgstr "Pulizia e manutenzione"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Cleaning Reminder"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Clear / Disable"
+msgstr ""
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
 msgstr "Cancella filtro data"
@@ -852,6 +964,10 @@ msgstr "Cancella filtro data"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear filters and selections ({resetAriaCount})"
 msgstr "Cancella filtri e selezioni ({resetAriaCount})"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Cleared (pure PID)"
+msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Click \"Scan\" to discover Bluetooth scales nearby"
@@ -1342,6 +1458,10 @@ msgctxt "profile"
 msgid "Default"
 msgstr "Predefinito"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Default 100ms (10Hz), min 40ms (25Hz)"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Default Steam Temperature"
 msgstr "Temperatura vapore predefinita"
@@ -1499,8 +1619,13 @@ msgid "Disable compare mode"
 msgstr "Disattiva modalità confronto"
 
 #: src/components/MachineProfileControl.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Disabled"
 msgstr "Disattivato"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Disabled by default; enable to use paddle as one-touch profile start/stop (saved to LittleFS)."
+msgstr ""
 
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/index.jsx
@@ -1721,6 +1846,10 @@ msgstr "Attiva riempimento caldaia"
 msgid "Enable compare mode"
 msgstr "Attiva modalità confronto"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Enable Custom Pump PID / Limit / Sample Period Override"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Enable Home Assistant"
 msgstr "Attiva Home Assistant"
@@ -1746,6 +1875,7 @@ msgid "Enable standby display"
 msgstr "Attiva display in standby"
 
 #: src/components/MachineProfileControl.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Enabled"
 msgstr "Attivato"
 
@@ -1778,6 +1908,10 @@ msgstr "Inserisci un nome per questo profilo"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter a whole number of millimeters, 0 or more."
 msgstr "Inserisci un numero intero di millimetri, 0 o più."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Enter Standby automatically after inactivity"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter the bar rating of the pressure sensor being used"
@@ -1988,6 +2122,10 @@ msgstr "V"
 msgid "factor"
 msgstr "fattore"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Factory defaults restored (live)"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Failed to load shot {idStr}: HTTP {status}"
 msgstr "Impossibile caricare l’estrazione {idStr}: HTTP {status}"
@@ -2075,9 +2213,37 @@ msgstr "Flusso sopra"
 msgid "Flow below"
 msgstr "Flusso sotto"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Feedforward Coefficients (u_ff = a0 + a1·Q + a2·P + a3·Q·P)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Kd"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Ki"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Kp"
+msgstr ""
+
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Flow Limit"
 msgstr "Limite di flusso"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Limit Protection"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Mode Power Cap"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow PID Sample Period"
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -2290,6 +2456,22 @@ msgstr "Obiettivo di macinatura"
 msgid "Grinding"
 msgstr "Macinatura in corso"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Flow FF"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Kd"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Ki"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Kp"
+msgstr ""
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Hardware"
 msgstr "Hardware"
@@ -2375,6 +2557,14 @@ msgstr "Nascondi legenda"
 msgid "Hide password"
 msgstr "Nascondi password"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "High (1.0x · Stock Default)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "High (Ki=3.0 · Fast)"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
 msgid "High Scale Delay"
 msgstr "Ritardo bilancia elevato"
@@ -2443,6 +2633,10 @@ msgstr "Colore inattivo"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Filter Alpha"
 msgstr "Alfa filtro a riposo"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Idle Ready"
+msgstr ""
 
 #: src/pages/SetupWizard/index.jsx
 msgid "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
@@ -2580,6 +2774,14 @@ msgstr "Valore non valido per {field}: {valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS consente a GaggiMate di restare connesso alle tue macchine solo mentre l'app è aperta. Le notifiche si interrompono pochi secondi dopo che passi a un'altra app o blocchi il telefono."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "KD360S steady-state pressure Ki (Low 1.0 / Med 2.0 / High 3.0)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "KD360X stock pump inner-loop gain scale (Low 0.4x / Med 0.7x / High 1.0x)"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "Mantieni il profilo selezionato"
@@ -2632,6 +2834,34 @@ msgstr "Verifichiamo che tutti i collegamenti siano corretti. Assicurati che il 
 msgid "Lets an E64 WS start shots with its knob and dial in its grind from the shot time and weight. A grind selects the profile mapped to its recipe, and the grinder's target weight overrides that profile's weight target. Save and restart to apply."
 msgstr "Permette a un E64 WS di avviare le estrazioni con la sua manopola e di regolare la macinatura in base a tempo e peso dell’estrazione. Una macinatura seleziona il profilo associato alla sua ricetta e il peso obiettivo del macinacaffè sostituisce il peso obiettivo di quel profilo. Salva e riavvia per applicare."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 1 (Gentle · 900ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 2 (800ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 3 (700ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 4 (Standard · 600ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 5 (500ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 6 (400ms)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 7 (Strong · 300ms)"
+msgstr ""
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 #: src/utils/themeManager.js
@@ -2657,6 +2887,13 @@ msgstr "Resistenza del liquido"
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Liquid Resistance (bar·s/mL)"
 msgstr "Resistenza del liquido (bar·s/mL)"
+
+#. placeholder {0}: paddleState.adc
+#. placeholder {1}: paddleState.min
+#. placeholder {2}: paddleState.max
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Live ADC: <0>{0}</0> (Calibrated {1}..{2})"
+msgstr ""
 
 #: src/app/machines.js
 msgid "live connection failed ({reason})"
@@ -2738,6 +2975,14 @@ msgstr "Ricerca macchine in corso… Se la tua non compare, aggiungila tramite i
 #: src/utils/metricDefinitions.js
 msgid "Low"
 msgstr "Basso"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Low (0.4x · Gentle)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Low (Ki=1.0 · Gentle)"
+msgstr ""
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Lowest ID first"
@@ -2847,6 +3092,10 @@ msgstr "Assicurati di fare il backup dei profili dalla schermata dei profili pri
 msgid "Manage machines"
 msgstr "Gestisci macchine"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Manual Brew Time Limit"
+msgstr ""
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Manual date filter is active."
 msgstr "Il filtro data manuale è attivo."
@@ -2919,13 +3168,29 @@ msgstr "Pressione massima"
 msgid "Maximum Pressure (0 = Ignore)"
 msgstr "Pressione massima (0 = ignora)"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Maximum pump duty allowed in flow mode (up to 100%)"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "Potenza massima pompa (0 - 1)"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Maximum single-shot runtime safety limit in manual mode"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
 msgstr "MediaRecorder non è supportato in questo browser."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Medium (0.7x · Balanced)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Medium (Ki=2.0 · Balanced)"
+msgstr ""
 
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Metric"
@@ -3093,6 +3358,10 @@ msgstr "Nome della configurazione esportata"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Name..."
 msgstr "Nome..."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Network error"
+msgstr ""
 
 #: src/services/VisualizerService.js
 msgid "Network error: Unable to connect to visualizer.coffee"
@@ -3335,6 +3604,10 @@ msgstr "Le notifiche sono bloccate. Consentile per GaggiMate nelle impostazioni 
 msgid "Now Brewing"
 msgstr "Erogazione in corso"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Off"
+msgstr ""
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
@@ -3457,6 +3730,18 @@ msgstr "Altra rete…"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Pack to top"
 msgstr "Raggruppa in alto"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle Disabled"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle Enabled"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle:"
+msgstr ""
 
 #: src/pages/_404.jsx
 msgid "Page not found"
@@ -3591,6 +3876,10 @@ msgstr "Fasi"
 msgid "Physical Buttons"
 msgstr "Pulsanti fisici"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Physical Paddle Switch & Live Position"
+msgstr ""
+
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "Autotune PID"
@@ -3670,6 +3959,10 @@ msgstr "Potenza"
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "Power the heaters one at a time instead of in parallel, brew boiler first."
 msgstr "Alimenta le resistenze una alla volta anziché in parallelo, prima la caldaia di erogazione."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Power-Board UART Interval"
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -3781,6 +4074,14 @@ msgstr "La pressione non è scesa dopo l'apertura della valvola a 3 vie. Control
 msgid "Pressure in bar"
 msgstr "Pressione in bar"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Kd"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Kp"
+msgstr ""
+
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Pressure Limit"
 msgstr "Limite di pressione"
@@ -3793,9 +4094,17 @@ msgstr "Offset di pressione"
 msgid "Pressure peaked above 12.5 bar. That works, but you may want to adjust the OPV to around 10–11 bar."
 msgstr "La pressione ha superato i 12,5 bar. Funziona, ma potresti voler regolare l'OPV a circa 10–11 bar."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure PID Sample Period"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
 msgstr "Polinomio di pressione (a,b,c,d) per le perdite interne della pompa a palette/ingranaggi. Lascia 0,0,0,0 se non calibrato."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Ramp Ki"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Sensor Rating"
@@ -3804,6 +4113,10 @@ msgstr "Portata del sensore di pressione"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure stayed below 10 bar. Prime the pump and check for leaks and the OPV setting."
 msgstr "La pressione è rimasta sotto i 10 bar. Adesca la pompa e controlla eventuali perdite e la regolazione dell'OPV."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Steady Ki"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/utils/formatting.js
 msgid "Pressure Stop"
@@ -4127,6 +4440,10 @@ msgstr "Arresto ad acqua pompata"
 msgid "Pumped-water target"
 msgstr "Obiettivo acqua pompata"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pure PID"
+msgstr ""
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Query clause {clauseNumber}: {valueError}"
 msgstr "Clausola di ricerca {clauseNumber}: {valueError}"
@@ -4200,6 +4517,10 @@ msgstr "Obiettivo di rapporto"
 msgid "Raw Data Points"
 msgstr "Punti dati grezzi"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reaction Time (Stock Pump PID Gain)"
+msgstr ""
+
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "Pronta per l'erogazione"
@@ -4248,6 +4569,10 @@ msgstr "Ricarica profilo aggiornato"
 #: src/components/VisualizerUploadModal.jsx
 msgid "Remember credentials"
 msgstr "Ricorda credenziali"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Remind to backflush after the selected shot count"
+msgstr ""
 
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
@@ -4369,9 +4694,18 @@ msgstr "Richiede il supporto della configurazione hardware."
 msgid "Reset columns to system defaults?"
 msgstr "Ripristinare le colonne ai valori di sistema predefiniti?"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset Defaults"
 msgstr "Ripristina predefiniti"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reset Required"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reset to Model Defaults"
+msgstr ""
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
@@ -4380,6 +4714,10 @@ msgstr "Riavvia"
 #: src/components/MachineProfileControl.jsx
 msgid "Restore profile defaults"
 msgstr "Ripristina valori predefiniti del profilo"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Restoring factory defaults..."
+msgstr ""
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Restoring previous profile..."
@@ -4492,6 +4830,10 @@ msgstr "Salva canale e aggiorna"
 msgid "Save current selection as your new 'Standard'?"
 msgstr "Salvare la selezione attuale come nuovo 'Standard'?"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Save failed"
+msgstr ""
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Save failed: {message}"
 msgstr "Salvataggio non riuscito: {message}"
@@ -4540,9 +4882,17 @@ msgctxt "scale state"
 msgid "Saved"
 msgstr "Salvata"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Saved & feedforward enabled (live)"
+msgstr ""
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Saved scale"
 msgstr "Bilancia salvata"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Saved to LittleFS (live)"
+msgstr ""
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Saving calibration profile..."
@@ -4559,6 +4909,7 @@ msgid "Saving profile..."
 msgstr "Salvataggio profilo..."
 
 #: src/components/PumpFlowCalibration/Footer.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Saving..."
 msgstr "Salvataggio..."
 
@@ -5249,6 +5600,10 @@ msgstr "Modalità all'avvio"
 msgid "Startup Profile"
 msgstr "Profilo all'avvio"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "State:"
+msgstr ""
+
 #: src/components/Navigation.jsx
 #: src/pages/ProfileList/index.jsx
 #: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
@@ -5298,6 +5653,10 @@ msgstr "Comportamento pulsante vapore"
 msgid "Steam has been on for 5 minutes."
 msgstr "Il vapore è attivo da 5 minuti."
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam Level"
+msgstr ""
+
 #: src/app/appSettings.js
 msgid "Steam mode left on"
 msgstr "Modalità vapore lasciata attiva"
@@ -5318,6 +5677,14 @@ msgstr "Interruttore vapore lasciato acceso"
 msgid "Steam Temp"
 msgstr "Temp. vapore"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 160/175°C, active 190°C)"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 175°C, active 200°C)"
+msgstr ""
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Stick first panel to top"
 msgstr "Fissa il primo pannello in alto"
@@ -5329,6 +5696,30 @@ msgstr "Fissa l'ultimo pannello in basso"
 #: src/app/notifications.js
 msgid "Still in steam mode"
 msgstr "Ancora in modalità vapore"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock 300ms, min 50ms"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock 500ms, min 50ms"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock default: 0.0"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock default: 3.0"
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock defaults: Boiler 10/7/5 (FF 0), Grouphead 3.2/1.2/0 (FF 0), 1000ms period."
+msgstr ""
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock: KD360X=0.15 / KD360S=0.05"
+msgstr ""
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Stop"
@@ -5444,6 +5835,10 @@ msgstr "Passa alla scheda utilità"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Switching to BREW mode..."
 msgstr "Passaggio alla modalità EROGAZIONE..."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Synced with Machine Profile above and on-device Primus Settings; saved to LittleFS."
+msgstr ""
 
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile badge"
@@ -5661,6 +6056,10 @@ msgstr "Temperatura non stabile"
 msgid "Temperature Offset (°C)"
 msgstr "Offset temperatura (°C)"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Temperature PID Live Tuning (Coffee Boiler & Grouphead)"
+msgstr ""
+
 #. placeholder {0}: rise.toFixed(1)
 #. placeholder {1}: targetRise.toFixed(1)
 #: src/pages/SetupWizard/TestStep.jsx
@@ -5851,6 +6250,10 @@ msgstr "Tema e notifiche"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
 msgstr "Guadagno feedforward termico"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Thermal PID Period"
+msgstr ""
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -6087,6 +6490,10 @@ msgstr "Bilancia sconosciuta"
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Unknown Shot"
 msgstr "Shot sconosciuto"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Unlimited"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Unpin {displayName}"
@@ -6575,6 +6982,10 @@ msgstr "Benvenuto in GaggiMate"
 msgid "What percentage to run the pump at during steaming"
 msgstr "A quale percentuale far funzionare la pompa durante l'erogazione di vapore"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "When disabled, runs exact stock model PID defaults. Enable to fine-tune pressure/flow PID, flow power cap, or control loop timing."
+msgstr ""
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"
 msgstr "Quando l'interruttore è disattivato, la luminosità viene impostata a 0"
@@ -6602,6 +7013,10 @@ msgstr "SSID Wi-Fi"
 #: src/app/appSettings.js
 msgid "With shot time and weight."
 msgstr "Con tempo e peso dello shot."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "WPM Primus Hardware Settings"
+msgstr ""
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgctxt "time bucket"

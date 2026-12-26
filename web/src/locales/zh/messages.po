@@ -152,9 +152,53 @@ msgstr "<0>冲煮：</0>开启 GbS 的配方会在此报告每次研磨；之后
 msgid "<0>Pairing:</0> GaggiMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see GaggiMate."
 msgstr "<0>配对：</0>GaggiMate 在磨豆机上显示为 Xenia 咖啡机。在 Settings → Connectivity → Machine To Machine 中开启 Enable Xenia，然后在 Configuration 中输入上方地址。自动发现无法找到 GaggiMate。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "1 min"
+msgstr "1 分钟"
+
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "1 year ago"
 msgstr "1 年前"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "10 min"
+msgstr "10 分钟"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "100 shots (Default)"
+msgstr "100 杯（默认）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "15 min"
+msgstr "15 分钟"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "2 min"
+msgstr "2 分钟"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "200 shots"
+msgstr "200 杯"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "3 min (Default)"
+msgstr "3 分钟（默认）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "30 min (Default)"
+msgstr "30 分钟（默认）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "5 min"
+msgstr "5 分钟"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "50 shots"
+msgstr "50 杯"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "60 min"
+msgstr "60 分钟"
 
 #: src/app/appSettings.js
 msgid "A brew started on the machine."
@@ -176,6 +220,22 @@ msgstr "已预装几条曲线，让你立即开始使用，从经典的 9 bar �
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "在 80 SPS 下，相同的 alpha 值在时间上响应更快，因为它被更频繁地应用。请根据实际安装的采样率分别调整两个 alpha 值。更改采样率会将两个值重置为合理的起始值：10 SPS 时为 0.80，80 SPS 时为 0.40。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a0 Offset"
+msgstr "a0 基础偏置"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a1 Flow Q"
+msgstr "a1 流速 Q"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a2 Pressure P"
+msgstr "a2 压力 P"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "a3 Cross Q·P"
+msgstr "a3 交叉项 Q·P"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Access Point Password"
 msgstr "热点密码"
@@ -192,6 +252,14 @@ msgstr "如果你的咖啡机配备的是自复位按钮，请启用此项。设
 msgctxt "selected menu item"
 msgid "Active"
 msgstr "已启用"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Active Model: KD360S (Dual Vibratory Pump · Steam 190°C)"
+msgstr "当前机型：KD360S（双振动泵 · 蒸汽 190°C）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Active Model: KD360X (Gear Pump · Steam 200°C)"
+msgstr "当前机型：KD360X（齿轮泵 · 蒸汽 200°C）"
 
 #: src/pages/Home/cards/ActionCard.jsx
 msgid "Active warnings"
@@ -279,6 +347,10 @@ msgstr "高级"
 msgid "Advanced hardware settings"
 msgstr "高级硬件设置"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Advanced Pump PID & Loop Timing (Override Stock Defaults)"
+msgstr "高级泵内环 PID 与响应调优（可手动覆盖原厂限制）"
+
 #: src/pages/SetupWizard/index.jsx
 msgid "After the restart, reconnect to your Wi-Fi network and open Settings → Machine to configure your machine before use."
 msgstr "重启后，请重新连接到你的 Wi-Fi 网络，并在使用前打开“设置 → 咖啡机”配置你的咖啡机。"
@@ -314,6 +386,10 @@ msgstr "全部"
 msgctxt "shot source: all sources"
 msgid "ALL"
 msgstr "全部"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "All 0 by default (disabled / pure PID). Click Save Settings at bottom to apply."
+msgstr "默认全为 0（禁用并自动回退纯 PID）；修改后点底部「保存设置」统一生效。"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "All available metrics are visible."
@@ -408,6 +484,10 @@ msgstr "自动调整"
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "Auto Range"
 msgstr "自动范围"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Auto Sleep"
+msgstr "自动休眠"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Auto Wakeup Schedule"
@@ -627,6 +707,22 @@ msgstr "蓝牙，{rssi}dB（往返：{lat} ms，重发：{rtx}）"
 msgid "Boiler at {temperature} °C"
 msgstr "锅炉温度 {temperature} °C"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Flow FF"
+msgstr "主锅炉流量前馈"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Kd"
+msgstr "主锅炉 Kd"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Ki"
+msgstr "主锅炉 Ki"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Boiler Kp"
+msgstr "主锅炉 Kp"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Boiler Refill Plugin"
 msgstr "锅炉补水插件"
@@ -700,6 +796,10 @@ msgstr "按时间冲煮"
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Brewed by Weight"
 msgstr "按重量冲煮"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Brewing"
+msgstr "正在萃取"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Brewing Filter Alpha"
@@ -803,6 +903,10 @@ msgstr "此浏览器不支持画布捕获。"
 msgid "Canvas export is not supported in this environment."
 msgstr "此环境不支持画布导出。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Caps peak pump flow to reduce puck disturbance during flow transitions"
+msgstr "限制峰值泵流量，减少变流切换时对粉饼的冲击"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Caution: pressurized hot water"
 msgstr "注意：高压热水"
@@ -837,6 +941,14 @@ msgstr "选择同时存在硬件秤和蓝牙秤时优先使用的来源。"
 msgid "Cleaning & Maintenance"
 msgstr "清洁与维护"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Cleaning Reminder"
+msgstr "清洁提醒"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Clear / Disable"
+msgstr "清零禁用"
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
 msgstr "清除日期筛选"
@@ -848,6 +960,10 @@ msgstr "清除日期筛选"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear filters and selections ({resetAriaCount})"
 msgstr "清除筛选和选择（{resetAriaCount}）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Cleared (pure PID)"
+msgstr "已清零（纯 PID）"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Click \"Scan\" to discover Bluetooth scales nearby"
@@ -1338,6 +1454,10 @@ msgctxt "profile"
 msgid "Default"
 msgstr "默认"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Default 100ms (10Hz), min 40ms (25Hz)"
+msgstr "默认 100ms（10Hz），最快可调至 40ms（25Hz）"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Default Steam Temperature"
 msgstr "默认蒸汽温度"
@@ -1495,8 +1615,13 @@ msgid "Disable compare mode"
 msgstr "关闭对比模式"
 
 #: src/components/MachineProfileControl.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Disabled"
 msgstr "已禁用"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Disabled by default; enable to use paddle as one-touch profile start/stop (saved to LittleFS)."
+msgstr "默认禁用；开启后可将物理拨杆作为一键曲线启停开关（保存到 LittleFS）。"
 
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/Settings/index.jsx
@@ -1717,6 +1842,10 @@ msgstr "启用锅炉补水"
 msgid "Enable compare mode"
 msgstr "开启对比模式"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Enable Custom Pump PID / Limit / Sample Period Override"
+msgstr "启用自定义泵 PID / 限幅 / 采样周期覆盖"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Enable Home Assistant"
 msgstr "启用 Home Assistant"
@@ -1742,6 +1871,7 @@ msgid "Enable standby display"
 msgstr "启用待机显示"
 
 #: src/components/MachineProfileControl.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Enabled"
 msgstr "已启用"
 
@@ -1774,6 +1904,10 @@ msgstr "为此曲线输入名称"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter a whole number of millimeters, 0 or more."
 msgstr "请输入毫米整数，0 或更大。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Enter Standby automatically after inactivity"
+msgstr "无操作达到设定时间后自动进入待机状态"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter the bar rating of the pressure sensor being used"
@@ -1984,6 +2118,10 @@ msgstr "五"
 msgid "factor"
 msgstr "系数"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Factory defaults restored (live)"
+msgstr "已恢复原厂默认值（实时生效）"
+
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Failed to load shot {idStr}: HTTP {status}"
 msgstr "加载萃取 {idStr} 失败：HTTP {status}"
@@ -2071,9 +2209,37 @@ msgstr "流量高于"
 msgid "Flow below"
 msgstr "流量低于"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Feedforward Coefficients (u_ff = a0 + a1·Q + a2·P + a3·Q·P)"
+msgstr "控流前馈系数（u_ff = a0 + a1·Q + a2·P + a3·Q·P）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Kd"
+msgstr "流速 Kd"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Ki"
+msgstr "流速 Ki"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Kp"
+msgstr "流速 Kp"
+
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Flow Limit"
 msgstr "流量限制"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Limit Protection"
+msgstr "限流保护"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow Mode Power Cap"
+msgstr "流速模式功率上限"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Flow PID Sample Period"
+msgstr "流速 PID 采样周期"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -2286,6 +2452,22 @@ msgstr "研磨目标"
 msgid "Grinding"
 msgstr "研磨中"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Flow FF"
+msgstr "冲煮头流量前馈"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Kd"
+msgstr "冲煮头 Kd"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Ki"
+msgstr "冲煮头 Ki"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Grouphead Kp"
+msgstr "冲煮头 Kp"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Hardware"
 msgstr "硬件"
@@ -2371,6 +2553,14 @@ msgstr "隐藏图例"
 msgid "Hide password"
 msgstr "隐藏密码"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "High (1.0x · Stock Default)"
+msgstr "高（1.0x · 原厂默认）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "High (Ki=3.0 · Fast)"
+msgstr "高（Ki=3.0 · 快速）"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
 msgid "High Scale Delay"
 msgstr "秤延迟过高"
@@ -2439,6 +2629,10 @@ msgstr "空闲颜色"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle Filter Alpha"
 msgstr "空闲滤波 Alpha"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Idle Ready"
+msgstr "已归零就绪"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
@@ -2576,6 +2770,14 @@ msgstr "{field} 的值无效：{valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS 仅允许 GaggiMate 在应用打开时与咖啡机保持连接。切换到其他应用或锁屏几秒后，通知将停止。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "KD360S steady-state pressure Ki (Low 1.0 / Med 2.0 / High 3.0)"
+msgstr "KD360S 稳态压力积分 Ki（低 1.0 / 中 2.0 / 高 3.0）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "KD360X stock pump inner-loop gain scale (Low 0.4x / Med 0.7x / High 1.0x)"
+msgstr "KD360X 原厂泵内环增益倍率（低 0.4x / 中 0.7x / 高 1.0x）"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "保持所选曲线"
@@ -2628,6 +2830,34 @@ msgstr "让我们确认所有接线都正确无误。开始前请确保水箱已
 msgid "Lets an E64 WS start shots with its knob and dial in its grind from the shot time and weight. A grind selects the profile mapped to its recipe, and the grinder's target weight overrides that profile's weight target. Save and restart to apply."
 msgstr "允许 E64 WS 通过旋钮启动萃取，并根据萃取时间和重量调整研磨度。研磨时会选择与其配方对应的曲线，磨豆机的目标重量将覆盖该曲线的重量目标。保存并重启后生效。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 1 (Gentle · 900ms)"
+msgstr "1 档（柔和 · 900ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 2 (800ms)"
+msgstr "2 档（800ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 3 (700ms)"
+msgstr "3 档（700ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 4 (Standard · 600ms)"
+msgstr "4 档（标准 · 600ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 5 (500ms)"
+msgstr "5 档（500ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 6 (400ms)"
+msgstr "6 档（400ms）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Level 7 (Strong · 300ms)"
+msgstr "7 档（强劲 · 300ms）"
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 #: src/utils/themeManager.js
@@ -2653,6 +2883,13 @@ msgstr "液体阻力"
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Liquid Resistance (bar·s/mL)"
 msgstr "液体阻力 (bar·s/mL)"
+
+#. placeholder {0}: paddleState.adc
+#. placeholder {1}: paddleState.min
+#. placeholder {2}: paddleState.max
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Live ADC: <0>{0}</0> (Calibrated {1}..{2})"
+msgstr "实时 ADC：<0>{0}</0>（标定范围 {1}..{2}）"
 
 #: src/app/machines.js
 msgid "live connection failed ({reason})"
@@ -2734,6 +2971,14 @@ msgstr "正在查找咖啡机… 如果你的咖啡机没有出现，请通过�
 #: src/utils/metricDefinitions.js
 msgid "Low"
 msgstr "低"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Low (0.4x · Gentle)"
+msgstr "低（0.4x · 柔和）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Low (Ki=1.0 · Gentle)"
+msgstr "低（Ki=1.0 · 柔和）"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Lowest ID first"
@@ -2843,6 +3088,10 @@ msgstr "更新显示屏前，请务必在曲线页面备份你的曲线。"
 msgid "Manage machines"
 msgstr "管理咖啡机"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Manual Brew Time Limit"
+msgstr "手动萃取限时"
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Manual date filter is active."
 msgstr "手动日期筛选已启用。"
@@ -2915,13 +3164,29 @@ msgstr "最大压力"
 msgid "Maximum Pressure (0 = Ignore)"
 msgstr "最大压力（0 = 忽略）"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Maximum pump duty allowed in flow mode (up to 100%)"
+msgstr "流速模式下允许的最大泵功率占空比（最高 100%）"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "最大泵功率 (0 - 1)"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Maximum single-shot runtime safety limit in manual mode"
+msgstr "手动模式下单次萃取的最长安全运行时间限制"
+
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
 msgstr "此浏览器不支持 MediaRecorder。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Medium (0.7x · Balanced)"
+msgstr "中（0.7x · 均衡）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Medium (Ki=2.0 · Balanced)"
+msgstr "中（Ki=2.0 · 均衡）"
 
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Metric"
@@ -3089,6 +3354,10 @@ msgstr "导出配置的名称"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Name..."
 msgstr "名称..."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Network error"
+msgstr "网络错误"
 
 #: src/services/VisualizerService.js
 msgid "Network error: Unable to connect to visualizer.coffee"
@@ -3331,6 +3600,10 @@ msgstr "通知已被阻止。请在手机设置中允许 GaggiMate 发送通知�
 msgid "Now Brewing"
 msgstr "正在冲煮"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Off"
+msgstr "关闭"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
@@ -3453,6 +3726,18 @@ msgstr "其他网络…"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Pack to top"
 msgstr "靠顶部排列"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle Disabled"
+msgstr "已禁用拨杆"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle Enabled"
+msgstr "已启用拨杆"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Paddle:"
+msgstr "拉杆开度："
 
 #: src/pages/_404.jsx
 msgid "Page not found"
@@ -3587,6 +3872,10 @@ msgstr "阶段"
 msgid "Physical Buttons"
 msgstr "实体按钮"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Physical Paddle Switch & Live Position"
+msgstr "拨杆开关与实时位置"
+
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "PID 自动整定"
@@ -3666,6 +3955,10 @@ msgstr "功率"
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "Power the heaters one at a time instead of in parallel, brew boiler first."
 msgstr "依次为加热器供电而不是同时供电，冲煮锅炉优先。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Power-Board UART Interval"
+msgstr "功率板串口发送周期"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -3777,6 +4070,14 @@ msgstr "打开三通阀后压力未下降。请检查阀门及其接线。"
 msgid "Pressure in bar"
 msgstr "压力（bar）"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Kd"
+msgstr "压力 Kd"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Kp"
+msgstr "压力 Kp"
+
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Pressure Limit"
 msgstr "压力限制"
@@ -3789,9 +4090,17 @@ msgstr "压力偏移"
 msgid "Pressure peaked above 12.5 bar. That works, but you may want to adjust the OPV to around 10–11 bar."
 msgstr "峰值压力超过 12.5 bar。这可以正常工作，但你可能需要将 OPV 调整到约 10–11 bar。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure PID Sample Period"
+msgstr "压力 PID 采样周期"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
 msgstr "叶片泵/齿轮泵内部泄漏的压力多项式 (a,b,c,d)。未校准时保持 0,0,0,0。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Ramp Ki"
+msgstr "压力初始 Ki"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Sensor Rating"
@@ -3800,6 +4109,10 @@ msgstr "压力传感器量程"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure stayed below 10 bar. Prime the pump and check for leaks and the OPV setting."
 msgstr "压力始终低于 10 bar。请为泵注水排气，并检查是否漏水以及 OPV 设置。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pressure Steady Ki"
+msgstr "压力稳态高 Ki"
 
 #: src/pages/ShotAnalyzer/utils/formatting.js
 msgid "Pressure Stop"
@@ -4123,6 +4436,10 @@ msgstr "泵水量停止"
 msgid "Pumped-water target"
 msgstr "泵水量目标"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Pure PID"
+msgstr "纯 PID"
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Query clause {clauseNumber}: {valueError}"
 msgstr "查询子句 {clauseNumber}：{valueError}"
@@ -4196,6 +4513,10 @@ msgstr "粉液比目标"
 msgid "Raw Data Points"
 msgstr "原始数据点"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reaction Time (Stock Pump PID Gain)"
+msgstr "响应速度（原厂泵 PID 增益）"
+
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "可以冲煮"
@@ -4244,6 +4565,10 @@ msgstr "重新加载已更新的配置"
 #: src/components/VisualizerUploadModal.jsx
 msgid "Remember credentials"
 msgstr "记住凭据"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Remind to backflush after the selected shot count"
+msgstr "达到设定萃取杯数后提醒反冲洗清洁"
 
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
@@ -4365,9 +4690,18 @@ msgstr "需要硬件配置支持。"
 msgid "Reset columns to system defaults?"
 msgstr "将列重置为系统默认值？"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset Defaults"
 msgstr "恢复默认"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reset Required"
+msgstr "请先复位拨杆"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Reset to Model Defaults"
+msgstr "恢复当前机型原厂默认值"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
@@ -4376,6 +4710,10 @@ msgstr "重启"
 #: src/components/MachineProfileControl.jsx
 msgid "Restore profile defaults"
 msgstr "恢复配置默认值"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Restoring factory defaults..."
+msgstr "正在恢复原厂默认值..."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Restoring previous profile..."
@@ -4488,6 +4826,10 @@ msgstr "保存渠道并刷新"
 msgid "Save current selection as your new 'Standard'?"
 msgstr "将当前选择保存为新的“标准”？"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Save failed"
+msgstr "保存失败"
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Save failed: {message}"
 msgstr "保存失败：{message}"
@@ -4536,9 +4878,17 @@ msgctxt "scale state"
 msgid "Saved"
 msgstr "已保存"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Saved & feedforward enabled (live)"
+msgstr "已保存并启用前馈（实时生效）"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Saved scale"
 msgstr "已保存的秤"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Saved to LittleFS (live)"
+msgstr "已保存到 LittleFS（实时生效）"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Saving calibration profile..."
@@ -4555,6 +4905,7 @@ msgid "Saving profile..."
 msgstr "正在保存曲线..."
 
 #: src/components/PumpFlowCalibration/Footer.jsx
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
 msgid "Saving..."
 msgstr "保存中..."
 
@@ -5245,6 +5596,10 @@ msgstr "启动模式"
 msgid "Startup Profile"
 msgstr "启动曲线"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "State:"
+msgstr "状态："
+
 #: src/components/Navigation.jsx
 #: src/pages/ProfileList/index.jsx
 #: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
@@ -5294,6 +5649,10 @@ msgstr "蒸汽按钮行为"
 msgid "Steam has been on for 5 minutes."
 msgstr "蒸汽已开启 5 分钟。"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam Level"
+msgstr "蒸汽档位"
+
 #: src/app/appSettings.js
 msgid "Steam mode left on"
 msgstr "蒸汽模式未关闭"
@@ -5314,6 +5673,14 @@ msgstr "蒸汽开关未关闭"
 msgid "Steam Temp"
 msgstr "蒸汽温度"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 160/175°C, active 190°C)"
+msgstr "蒸汽加热块脉冲频率（1 档柔和到 7 档强劲；待机 160/175°C，打奶 190°C）"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 175°C, active 200°C)"
+msgstr "蒸汽加热块脉冲频率（1 档柔和到 7 档强劲；待机 175°C，打奶 200°C）"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Stick first panel to top"
 msgstr "第一个面板固定在顶部"
@@ -5325,6 +5692,30 @@ msgstr "最后一个面板固定在底部"
 #: src/app/notifications.js
 msgid "Still in steam mode"
 msgstr "仍处于蒸汽模式"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock 300ms, min 50ms"
+msgstr "原厂 300ms，最低可调至 50ms"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock 500ms, min 50ms"
+msgstr "原厂 500ms，最低可调至 50ms"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock default: 0.0"
+msgstr "原厂默认 0.0"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock default: 3.0"
+msgstr "原厂默认 3.0"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock defaults: Boiler 10/7/5 (FF 0), Grouphead 3.2/1.2/0 (FF 0), 1000ms period."
+msgstr "原厂默认：主锅炉 10/7/5（前馈 0），冲煮头 3.2/1.2/0（前馈 0），周期 1000ms。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Stock: KD360X=0.15 / KD360S=0.05"
+msgstr "原厂：KD360X=0.15 / KD360S=0.05"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Stop"
@@ -5440,6 +5831,10 @@ msgstr "切换到工具标签页"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Switching to BREW mode..."
 msgstr "正在切换到冲煮模式..."
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Synced with Machine Profile above and on-device Primus Settings; saved to LittleFS."
+msgstr "与上方机型配置及机载 Primus 设置同步，保存至 LittleFS。"
 
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile badge"
@@ -5657,6 +6052,10 @@ msgstr "温度不稳定"
 msgid "Temperature Offset (°C)"
 msgstr "温度偏移 (°C)"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Temperature PID Live Tuning (Coffee Boiler & Grouphead)"
+msgstr "温度 PID 实时调参（主锅炉 & 冲煮头，无需重启）"
+
 #. placeholder {0}: rise.toFixed(1)
 #. placeholder {1}: targetRise.toFixed(1)
 #: src/pages/SetupWizard/TestStep.jsx
@@ -5847,6 +6246,10 @@ msgstr "主题与通知"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
 msgstr "热前馈增益"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Thermal PID Period"
+msgstr "温度 PID 周期"
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -6083,6 +6486,10 @@ msgstr "未知秤"
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Unknown Shot"
 msgstr "未知萃取"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "Unlimited"
+msgstr "不限"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Unpin {displayName}"
@@ -6571,6 +6978,10 @@ msgstr "欢迎使用 GaggiMate"
 msgid "What percentage to run the pump at during steaming"
 msgstr "打蒸汽时泵的运行功率百分比"
 
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "When disabled, runs exact stock model PID defaults. Enable to fine-tune pressure/flow PID, flow power cap, or control loop timing."
+msgstr "关闭时严格按所选机型原厂默认参数运行；开启后可微调压力/流速 PID、流速功率上限或控制周期。"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "When the toggle is off, brightness will be set to 0"
 msgstr "开关关闭时，亮度将设为 0"
@@ -6598,6 +7009,10 @@ msgstr "Wi-Fi SSID"
 #: src/app/appSettings.js
 msgid "With shot time and weight."
 msgstr "包含萃取时间和重量。"
+
+#: src/pages/Settings/tabs/PrimusMachinePanel.jsx
+msgid "WPM Primus Hardware Settings"
+msgstr "WPM Primus 硬件参数设置"
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgctxt "time bucket"

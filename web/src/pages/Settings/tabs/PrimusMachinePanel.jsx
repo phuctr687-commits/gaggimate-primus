@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   MACHINE_PROFILES,
   parseProfileSelection,
@@ -8,6 +9,7 @@ import Section from '../../../components/Card.jsx';
 import { InputGroupField, SettingsFormField } from '../../../components/SettingsFormField.jsx';
 
 export function PrimusMachinePanel({ formData, onChange, setField }) {
+  const { t } = useLingui();
   const selectedProfileId = parseProfileSelection(formData.machineProfileSelection)?.id || '';
   const isPrimusHardware = formData.primusSteamLevel !== undefined;
   const isPrimusSelected =
@@ -126,7 +128,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
 
   const handleSaveThermalPid = useCallback(
     async (reset = false) => {
-      setThermalMsg(reset ? 'Restoring factory defaults...' : 'Saving...');
+      setThermalMsg(reset ? t`Restoring factory defaults...` : t`Saving...`);
       try {
         const qs = reset
           ? 'reset=1'
@@ -135,36 +137,36 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
         if (r.ok) {
           const d = await r.json();
           setThermalPid(d);
-          setThermalMsg(reset ? 'Factory defaults restored (live)' : 'Saved to LittleFS (live)');
+          setThermalMsg(reset ? t`Factory defaults restored (live)` : t`Saved to LittleFS (live)`);
         } else {
-          setThermalMsg('Save failed');
+          setThermalMsg(t`Save failed`);
         }
       } catch {
-        setThermalMsg('Network error');
+        setThermalMsg(t`Network error`);
       }
     },
-    [thermalPid],
+    [thermalPid, t],
   );
 
   const handleSaveFlowFf = useCallback(
     async overrideCfg => {
       const cfg = overrideCfg || flowFf;
-      setFlowFfMsg('Saving...');
+      setFlowFfMsg(t`Saving...`);
       try {
         const qs = `a0=${Number(cfg.a0) || 0}&a1=${Number(cfg.a1) || 0}&a2=${Number(cfg.a2) || 0}&a3=${Number(cfg.a3) || 0}`;
         const r = await fetch(`/api/primus/flow-ff?${qs}`, { method: 'POST' });
         if (r.ok) {
           const d = await r.json();
           setFlowFf(d);
-          setFlowFfMsg(d.enabled ? 'Saved & feedforward enabled (live)' : 'Cleared (pure PID)');
+          setFlowFfMsg(d.enabled ? t`Saved & feedforward enabled (live)` : t`Cleared (pure PID)`);
         } else {
-          setFlowFfMsg('Save failed');
+          setFlowFfMsg(t`Save failed`);
         }
       } catch {
-        setFlowFfMsg('Network error');
+        setFlowFfMsg(t`Network error`);
       }
     },
-    [flowFf],
+    [flowFf, t],
   );
 
   useEffect(() => {
@@ -181,26 +183,28 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
 
   return (
     <div className='lg:col-span-2'>
-      <Section title='WPM Primus Hardware Settings'>
+      <Section title={t`WPM Primus Hardware Settings`}>
         <input type='hidden' name='primusModel' value={formData.primusModel ?? 0} />
         <div className='mb-4 flex flex-wrap items-center justify-between gap-2 text-sm'>
           <p className='text-base-content/70'>
-            Synced with Machine Profile above and on-device Primus Settings; saved to LittleFS.
+            <Trans>
+              Synced with Machine Profile above and on-device Primus Settings; saved to LittleFS.
+            </Trans>
           </p>
           <span className='badge badge-outline badge-primary'>
             {isPrimus360s
-              ? 'Active Model: KD360S (Dual Vibratory Pump · Steam 190°C)'
-              : 'Active Model: KD360X (Gear Pump · Steam 200°C)'}
+              ? t`Active Model: KD360S (Dual Vibratory Pump · Steam 190°C)`
+              : t`Active Model: KD360X (Gear Pump · Steam 200°C)`}
           </span>
         </div>
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <SettingsFormField
-            label='Steam Level'
+            label={t`Steam Level`}
             htmlFor='primusSteamLevel'
             helpText={
               isPrimus360s
-                ? 'Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 160/175°C, active 190°C)'
-                : 'Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 175°C, active 200°C)'
+                ? t`Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 160/175°C, active 190°C)`
+                : t`Steam thermoblock pulse rate (Lv 1 gentle to Lv 7 strong; idle 175°C, active 200°C)`
             }
             noMargin
           >
@@ -211,23 +215,23 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               value={formData.primusSteamLevel ?? 4}
               onChange={onChange('primusSteamLevel')}
             >
-              <option value={1}>Level 1 (Gentle · 900ms)</option>
-              <option value={2}>Level 2 (800ms)</option>
-              <option value={3}>Level 3 (700ms)</option>
-              <option value={4}>Level 4 (Standard · 600ms)</option>
-              <option value={5}>Level 5 (500ms)</option>
-              <option value={6}>Level 6 (400ms)</option>
-              <option value={7}>Level 7 (Strong · 300ms)</option>
+              <option value={1}>{t`Level 1 (Gentle · 900ms)`}</option>
+              <option value={2}>{t`Level 2 (800ms)`}</option>
+              <option value={3}>{t`Level 3 (700ms)`}</option>
+              <option value={4}>{t`Level 4 (Standard · 600ms)`}</option>
+              <option value={5}>{t`Level 5 (500ms)`}</option>
+              <option value={6}>{t`Level 6 (400ms)`}</option>
+              <option value={7}>{t`Level 7 (Strong · 300ms)`}</option>
             </select>
           </SettingsFormField>
 
           <SettingsFormField
-            label='Reaction Time (Stock Pump PID Gain)'
+            label={t`Reaction Time (Stock Pump PID Gain)`}
             htmlFor='pumpGainLevel'
             helpText={
               Number(formData.primusModel ?? 0) === 1
-                ? 'KD360S steady-state pressure Ki (Low 1.0 / Med 2.0 / High 3.0)'
-                : 'KD360X stock pump inner-loop gain scale (Low 0.4x / Med 0.7x / High 1.0x)'
+                ? t`KD360S steady-state pressure Ki (Low 1.0 / Med 2.0 / High 3.0)`
+                : t`KD360X stock pump inner-loop gain scale (Low 0.4x / Med 0.7x / High 1.0x)`
             }
             noMargin
           >
@@ -240,24 +244,24 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
             >
               {Number(formData.primusModel ?? 0) === 1 ? (
                 <>
-                  <option value={0}>Low (Ki=1.0 · Gentle)</option>
-                  <option value={1}>Medium (Ki=2.0 · Balanced)</option>
-                  <option value={2}>High (Ki=3.0 · Fast)</option>
+                  <option value={0}>{t`Low (Ki=1.0 · Gentle)`}</option>
+                  <option value={1}>{t`Medium (Ki=2.0 · Balanced)`}</option>
+                  <option value={2}>{t`High (Ki=3.0 · Fast)`}</option>
                 </>
               ) : (
                 <>
-                  <option value={0}>Low (0.4x · Gentle)</option>
-                  <option value={1}>Medium (0.7x · Balanced)</option>
-                  <option value={2}>High (1.0x · Stock Default)</option>
+                  <option value={0}>{t`Low (0.4x · Gentle)`}</option>
+                  <option value={1}>{t`Medium (0.7x · Balanced)`}</option>
+                  <option value={2}>{t`High (1.0x · Stock Default)`}</option>
                 </>
               )}
             </select>
           </SettingsFormField>
 
           <SettingsFormField
-            label='Manual Brew Time Limit'
+            label={t`Manual Brew Time Limit`}
             htmlFor='primusMaxBrewSec'
-            helpText='Maximum single-shot runtime safety limit in manual mode'
+            helpText={t`Maximum single-shot runtime safety limit in manual mode`}
             noMargin
           >
             <select
@@ -267,19 +271,19 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               value={formData.primusMaxBrewSec ?? 180}
               onChange={onChange('primusMaxBrewSec')}
             >
-              <option value={60}>1 min</option>
-              <option value={120}>2 min</option>
-              <option value={180}>3 min (Default)</option>
-              <option value={300}>5 min</option>
-              <option value={600}>10 min</option>
-              <option value={0}>Unlimited</option>
+              <option value={60}>{t`1 min`}</option>
+              <option value={120}>{t`2 min`}</option>
+              <option value={180}>{t`3 min (Default)`}</option>
+              <option value={300}>{t`5 min`}</option>
+              <option value={600}>{t`10 min`}</option>
+              <option value={0}>{t`Unlimited`}</option>
             </select>
           </SettingsFormField>
 
           <SettingsFormField
-            label='Auto Sleep'
+            label={t`Auto Sleep`}
             htmlFor='primusSleepMin'
-            helpText='Enter Standby automatically after inactivity'
+            helpText={t`Enter Standby automatically after inactivity`}
             noMargin
           >
             <select
@@ -289,17 +293,17 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               value={formData.primusSleepMin ?? 30}
               onChange={onChange('primusSleepMin')}
             >
-              <option value={0}>Off</option>
-              <option value={15}>15 min</option>
-              <option value={30}>30 min (Default)</option>
-              <option value={60}>60 min</option>
+              <option value={0}>{t`Off`}</option>
+              <option value={15}>{t`15 min`}</option>
+              <option value={30}>{t`30 min (Default)`}</option>
+              <option value={60}>{t`60 min`}</option>
             </select>
           </SettingsFormField>
 
           <SettingsFormField
-            label='Cleaning Reminder'
+            label={t`Cleaning Reminder`}
             htmlFor='primusCleanShots'
-            helpText='Remind to backflush after the selected shot count'
+            helpText={t`Remind to backflush after the selected shot count`}
             noMargin
           >
             <select
@@ -309,10 +313,10 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               value={formData.primusCleanShots ?? 100}
               onChange={onChange('primusCleanShots')}
             >
-              <option value={0}>Off</option>
-              <option value={50}>50 shots</option>
-              <option value={100}>100 shots (Default)</option>
-              <option value={200}>200 shots</option>
+              <option value={0}>{t`Off`}</option>
+              <option value={50}>{t`50 shots`}</option>
+              <option value={100}>{t`100 shots (Default)`}</option>
+              <option value={200}>{t`200 shots`}</option>
             </select>
           </SettingsFormField>
 
@@ -329,17 +333,21 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 checked={formData.primusFlowLimit ?? true}
                 onChange={onChange('primusFlowLimit')}
               />
-              <span className='font-medium'>Flow Limit Protection</span>
+              <span className='font-medium'>
+                <Trans>Flow Limit Protection</Trans>
+              </span>
             </label>
             <p className='text-base-content/60 text-xs'>
-              Caps peak pump flow to reduce puck disturbance during flow transitions
+              <Trans>
+                Caps peak pump flow to reduce puck disturbance during flow transitions
+              </Trans>
             </p>
           </div>
         </div>
 
         <details className='border-base-content/10 mt-5 border-t pt-4'>
           <summary className='cursor-pointer font-medium'>
-            Advanced Pump PID & Loop Timing (Override Stock Defaults)
+            <Trans>Advanced Pump PID & Loop Timing (Override Stock Defaults)</Trans>
           </summary>
           <div className='mt-4 space-y-4'>
             <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -355,7 +363,9 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   checked={!!formData.primusPidOverride}
                   onChange={onChange('primusPidOverride')}
                 />
-                <span className='font-medium'>Enable Custom Pump PID / Limit / Sample Period Override</span>
+                <span className='font-medium'>
+                  <Trans>Enable Custom Pump PID / Limit / Sample Period Override</Trans>
+                </span>
               </label>
               <button
                 type='button'
@@ -375,11 +385,13 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   setField('primusTxIntervalMs', 100);
                 }}
               >
-                Reset to Model Defaults
+                <Trans>Reset to Model Defaults</Trans>
               </button>
             </div>
             <p className='text-base-content/60 text-xs'>
-              When disabled, runs exact stock model PID defaults. Enable to fine-tune pressure/flow PID, flow power cap, or control loop timing.
+              <Trans>
+                When disabled, runs exact stock model PID defaults. Enable to fine-tune pressure/flow PID, flow power cap, or control loop timing.
+              </Trans>
             </p>
 
             <fieldset
@@ -387,9 +399,9 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'
             >
               <SettingsFormField
-                label='Pressure Kp'
+                label={t`Pressure Kp`}
                 htmlFor='primusPressKp'
-                helpText='Stock default: 3.0'
+                helpText={t`Stock default: 3.0`}
                 noMargin
               >
                 <input
@@ -405,7 +417,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <SettingsFormField
-                label='Pressure Ramp Ki'
+                label={t`Pressure Ramp Ki`}
                 htmlFor='primusPressKi'
                 helpText='KD360X=1.0 / KD360S=0.8'
                 noMargin
@@ -423,7 +435,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <SettingsFormField
-                label='Pressure Steady Ki'
+                label={t`Pressure Steady Ki`}
                 htmlFor='primusPressHighKi'
                 helpText='KD360X=6.0 / KD360S=1.0~3.0'
                 noMargin
@@ -441,9 +453,9 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <SettingsFormField
-                label='Pressure Kd'
+                label={t`Pressure Kd`}
                 htmlFor='primusPressKd'
-                helpText='Stock default: 0.0'
+                helpText={t`Stock default: 0.0`}
                 noMargin
               >
                 <input
@@ -460,7 +472,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               </SettingsFormField>
 
               <SettingsFormField
-                label='Flow Kp'
+                label={t`Flow Kp`}
                 htmlFor='primusFlowKp'
                 helpText='KD360X=3.0 / KD360S=2.0'
                 noMargin
@@ -478,7 +490,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <SettingsFormField
-                label='Flow Ki'
+                label={t`Flow Ki`}
                 htmlFor='primusFlowKi'
                 helpText='KD360X=3.0 / KD360S=4.0'
                 noMargin
@@ -496,9 +508,9 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <SettingsFormField
-                label='Flow Kd'
+                label={t`Flow Kd`}
                 htmlFor='primusFlowKd'
-                helpText='Stock: KD360X=0.15 / KD360S=0.05'
+                helpText={t`Stock: KD360X=0.15 / KD360S=0.05`}
                 noMargin
               >
                 <input
@@ -514,10 +526,10 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
               <InputGroupField
-                label='Flow Mode Power Cap'
+                label={t`Flow Mode Power Cap`}
                 htmlFor='primusFlowMaxDuty'
                 unit='%'
-                helpText='Maximum pump duty allowed in flow mode (up to 100%)'
+                helpText={t`Maximum pump duty allowed in flow mode (up to 100%)`}
                 noMargin
               >
                 <input
@@ -534,10 +546,10 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               </InputGroupField>
 
               <InputGroupField
-                label='Pressure PID Sample Period'
+                label={t`Pressure PID Sample Period`}
                 htmlFor='primusPressSampleMs'
                 unit='ms'
-                helpText='Stock 300ms, min 50ms'
+                helpText={t`Stock 300ms, min 50ms`}
                 noMargin
               >
                 <input
@@ -553,10 +565,10 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </InputGroupField>
               <InputGroupField
-                label='Flow PID Sample Period'
+                label={t`Flow PID Sample Period`}
                 htmlFor='primusFlowSampleMs'
                 unit='ms'
-                helpText='Stock 500ms, min 50ms'
+                helpText={t`Stock 500ms, min 50ms`}
                 noMargin
               >
                 <input
@@ -572,10 +584,10 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </InputGroupField>
               <InputGroupField
-                label='Power-Board UART Interval'
+                label={t`Power-Board UART Interval`}
                 htmlFor='primusTxIntervalMs'
                 unit='ms'
-                helpText='Default 100ms (10Hz), min 40ms (25Hz)'
+                helpText={t`Default 100ms (10Hz), min 40ms (25Hz)`}
                 noMargin
               >
                 <input
@@ -598,27 +610,29 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
           <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
             <div>
               <div className='text-sm font-medium'>
-                Flow Feedforward Coefficients (u_ff = a0 + a1·Q + a2·P + a3·Q·P)
+                <Trans>Flow Feedforward Coefficients (u_ff = a0 + a1·Q + a2·P + a3·Q·P)</Trans>
               </div>
               <p className='text-base-content/60 text-xs'>
-                All 0 by default (disabled / pure PID). Click Save Settings at bottom to apply.
+                <Trans>
+                  All 0 by default (disabled / pure PID). Click Save Settings at bottom to apply.
+                </Trans>
               </p>
             </div>
             <div className='flex items-center gap-2'>
               <span className='text-base-content/60 text-xs'>
-                {flowFfMsg || (flowFf.enabled ? 'Enabled' : 'Pure PID')}
+                {flowFfMsg || (flowFf.enabled ? t`Enabled` : t`Pure PID`)}
               </span>
               <button
                 type='button'
                 className='btn btn-xs btn-outline'
                 onClick={() => handleSaveFlowFf({ a0: 0, a1: 0, a2: 0, a3: 0 })}
               >
-                Clear / Disable
+                <Trans>Clear / Disable</Trans>
               </button>
             </div>
           </div>
           <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
-            <InputGroupField label='a0 Offset' htmlFor='primusFfA0' noMargin>
+            <InputGroupField label={t`a0 Offset`} htmlFor='primusFfA0' noMargin>
               <input
                 id='primusFfA0'
                 type='number'
@@ -628,7 +642,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 onChange={e => setFlowFf(prev => ({ ...prev, a0: e.currentTarget.value }))}
               />
             </InputGroupField>
-            <InputGroupField label='a1 Flow Q' htmlFor='primusFfA1' noMargin>
+            <InputGroupField label={t`a1 Flow Q`} htmlFor='primusFfA1' noMargin>
               <input
                 id='primusFfA1'
                 type='number'
@@ -638,7 +652,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 onChange={e => setFlowFf(prev => ({ ...prev, a1: e.currentTarget.value }))}
               />
             </InputGroupField>
-            <InputGroupField label='a2 Pressure P' htmlFor='primusFfA2' noMargin>
+            <InputGroupField label={t`a2 Pressure P`} htmlFor='primusFfA2' noMargin>
               <input
                 id='primusFfA2'
                 type='number'
@@ -648,7 +662,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 onChange={e => setFlowFf(prev => ({ ...prev, a2: e.currentTarget.value }))}
               />
             </InputGroupField>
-            <InputGroupField label='a3 Cross Q·P' htmlFor='primusFfA3' noMargin>
+            <InputGroupField label={t`a3 Cross Q·P`} htmlFor='primusFfA3' noMargin>
               <input
                 id='primusFfA3'
                 type='number'
@@ -664,9 +678,13 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
         <div className='border-base-content/10 mt-5 border-t pt-4'>
           <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
             <div>
-              <div className='text-sm font-medium'>Physical Paddle Switch & Live Position</div>
+              <div className='text-sm font-medium'>
+                <Trans>Physical Paddle Switch & Live Position</Trans>
+              </div>
               <p className='text-base-content/60 text-xs'>
-                Disabled by default; enable to use paddle as one-touch profile start/stop (saved to LittleFS).
+                <Trans>
+                  Disabled by default; enable to use paddle as one-touch profile start/stop (saved to LittleFS).
+                </Trans>
               </p>
             </div>
             <label className='flex cursor-pointer items-center gap-2'>
@@ -677,7 +695,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 onChange={e => handleTogglePaddle(e.currentTarget.checked)}
               />
               <span className='text-sm font-medium'>
-                {paddleState?.enabled === false ? 'Paddle Disabled' : 'Paddle Enabled'}
+                {paddleState?.enabled === false ? t`Paddle Disabled` : t`Paddle Enabled`}
               </span>
             </label>
           </div>
@@ -690,18 +708,21 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
               />
               <div className='text-base-content/70 mt-1 flex flex-wrap justify-between gap-2 text-xs'>
                 <span>
-                  Live ADC: <b>{paddleState.adc}</b> (Calibrated {paddleState.min}..{paddleState.max})
+                  <Trans>
+                    Live ADC: <b>{paddleState.adc}</b> (Calibrated {paddleState.min}..{paddleState.max})
+                  </Trans>
                 </span>
                 <span>
-                  Paddle: <b>{Math.round((paddleState.ratio || 0) * 100)}%</b> · State:{' '}
+                  <Trans>Paddle:</Trans> <b>{Math.round((paddleState.ratio || 0) * 100)}%</b> ·{' '}
+                  <Trans>State:</Trans>{' '}
                   <b>
                     {!paddleState.enabled
-                      ? 'Disabled'
+                      ? t`Disabled`
                       : paddleState.active
-                        ? 'Brewing'
+                        ? t`Brewing`
                         : paddleState.idle
-                          ? 'Idle Ready'
-                          : 'Reset Required'}
+                          ? t`Idle Ready`
+                          : t`Reset Required`}
                   </b>
                 </span>
               </div>
@@ -711,12 +732,14 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
 
         <details className='border-base-content/10 mt-5 border-t pt-4'>
           <summary className='cursor-pointer select-none text-sm font-medium'>
-            Temperature PID Live Tuning (Coffee Boiler & Grouphead)
+            <Trans>Temperature PID Live Tuning (Coffee Boiler & Grouphead)</Trans>
           </summary>
           <div className='mt-4 space-y-4'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <p className='text-base-content/60 text-xs'>
-                Stock defaults: Boiler 10/7/5 (FF 0), Grouphead 3.2/1.2/0 (FF 0), 1000ms period.
+                <Trans>
+                  Stock defaults: Boiler 10/7/5 (FF 0), Grouphead 3.2/1.2/0 (FF 0), 1000ms period.
+                </Trans>
               </p>
               <div className='flex gap-2'>
                 <button
@@ -724,13 +747,13 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   className='btn btn-sm btn-outline'
                   onClick={() => handleSaveThermalPid(true)}
                 >
-                  Reset Defaults
+                  <Trans>Reset Defaults</Trans>
                 </button>
               </div>
             </div>
             {thermalMsg && <div className='text-info text-xs'>{thermalMsg}</div>}
             <div className='grid grid-cols-2 gap-3 md:grid-cols-4'>
-              <SettingsFormField label='Boiler Kp' htmlFor='primusBoilerKp' noMargin>
+              <SettingsFormField label={t`Boiler Kp`} htmlFor='primusBoilerKp' noMargin>
                 <input
                   id='primusBoilerKp'
                   type='number'
@@ -740,7 +763,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, bkp: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Boiler Ki' htmlFor='primusBoilerKi' noMargin>
+              <SettingsFormField label={t`Boiler Ki`} htmlFor='primusBoilerKi' noMargin>
                 <input
                   id='primusBoilerKi'
                   type='number'
@@ -750,7 +773,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, bki: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Boiler Kd' htmlFor='primusBoilerKd' noMargin>
+              <SettingsFormField label={t`Boiler Kd`} htmlFor='primusBoilerKd' noMargin>
                 <input
                   id='primusBoilerKd'
                   type='number'
@@ -760,7 +783,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, bkd: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Boiler Flow FF' htmlFor='primusBoilerFf' noMargin>
+              <SettingsFormField label={t`Boiler Flow FF`} htmlFor='primusBoilerFf' noMargin>
                 <input
                   id='primusBoilerFf'
                   type='number'
@@ -771,7 +794,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
 
-              <SettingsFormField label='Grouphead Kp' htmlFor='primusGroupKp' noMargin>
+              <SettingsFormField label={t`Grouphead Kp`} htmlFor='primusGroupKp' noMargin>
                 <input
                   id='primusGroupKp'
                   type='number'
@@ -781,7 +804,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, gkp: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Grouphead Ki' htmlFor='primusGroupKi' noMargin>
+              <SettingsFormField label={t`Grouphead Ki`} htmlFor='primusGroupKi' noMargin>
                 <input
                   id='primusGroupKi'
                   type='number'
@@ -791,7 +814,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, gki: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Grouphead Kd' htmlFor='primusGroupKd' noMargin>
+              <SettingsFormField label={t`Grouphead Kd`} htmlFor='primusGroupKd' noMargin>
                 <input
                   id='primusGroupKd'
                   type='number'
@@ -801,7 +824,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                   onInput={e => setThermalPid(p => ({ ...p, gkd: e.currentTarget.value }))}
                 />
               </SettingsFormField>
-              <SettingsFormField label='Grouphead Flow FF' htmlFor='primusGroupFf' noMargin>
+              <SettingsFormField label={t`Grouphead Flow FF`} htmlFor='primusGroupFf' noMargin>
                 <input
                   id='primusGroupFf'
                   type='number'
@@ -812,7 +835,7 @@ export function PrimusMachinePanel({ formData, onChange, setField }) {
                 />
               </SettingsFormField>
 
-              <InputGroupField label='Thermal PID Period' htmlFor='primusThermalMs' unit='ms' noMargin>
+              <InputGroupField label={t`Thermal PID Period`} htmlFor='primusThermalMs' unit='ms' noMargin>
                 <input
                   id='primusThermalMs'
                   type='number'
