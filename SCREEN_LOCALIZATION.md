@@ -60,6 +60,8 @@ In `src/display/ui/default/DefaultUI.cpp`:
 const char *phaseType = phase.phase == PhaseType::PHASE_TYPE_BREW ? "萃取" : "预浸泡";
 ```
 
+![Localized screen example in simulator](docs/images/screen_localization_example.png)
+
 ### Step 3: Verify in Desktop Simulator Before Flashing
 
 Test glyph coverage, line wrapping, and layout on macOS/Linux using the SDL2 desktop simulator (no hardware needed):
@@ -138,6 +140,8 @@ lv_label_set_text_static(obj, "当前曲线");
 // 以中文为例，可替换为任意目标语言：
 const char *phaseType = phase.phase == PhaseType::PHASE_TYPE_BREW ? "萃取" : "预浸泡";
 ```
+
+![模拟器中文渲染效果示例](docs/images/screen_localization_example.png)
 
 ### 第三步：烧录前先用桌面模拟器验证
 
