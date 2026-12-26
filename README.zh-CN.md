@@ -1,6 +1,6 @@
 # GaggiMate for WPM Primus (KD360X / KD360S)
 
-**语言:** [English](README.md) | 简体中文 | [机载屏幕多语言指南](SCREEN_LOCALIZATION.md)
+**语言:** [English](README.md) | 简体中文 | [机载屏幕多语言指南](SCREEN_LOCALIZATION.zh-CN.md)
 
 > [!IMPORTANT]
 > **在进行编译、刷写或任何操作前，请务必完整、详细阅读本指南及文末安全免责声明！**
